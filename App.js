@@ -1,8 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useForm, Controller } from 'react-hook-form'
-
-const { control, handleSubmit } = useForm();
+import { useForm, Controller } from 'react-hook-form';
+import axios from 'axios';
 
 const TextField = ({ label, ...inputProps }) => (
   <View style={styles.container}>
@@ -14,9 +13,15 @@ const TextField = ({ label, ...inputProps }) => (
   </View>
 );
 
-const onSubmit = (data) => console.log(data);
-
 export default function App() {
+  
+  const { control, handleSubmit } = useForm();
+
+  const saveTask = async () => {
+    
+  }
+
+  const onSubmit = (data) => console.log(data);
   return (
     <View style={styles.container}>
       <Text>Cadastro de tarefa</Text>
