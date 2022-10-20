@@ -2,12 +2,16 @@ export function saveTask(data) {
   console.log("queryData:", data);
   return `mutation {
             taskSave(
-            id: ${data.id || 0}
-            time: ${data.time}
-            hour: ${data.hour}
-            name: ${data.name}
-            description: ${data.description} 
-            )
+            task: {
+              id: ${data.id || 0},
+              time: ${data.time},
+              hour: "${data.hour}",
+              name: "${data.name}",
+              description: "${data.description}",
+            })
+            {
+              id
+            }
     }`;
 }
 

@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { saveTask } from "./TaskQuery";
+import { GraphQLProvider } from "./GraphQL";
 
 const TextField = ({ label, ...inputProps }) => (
   <View style={styles.container}>
