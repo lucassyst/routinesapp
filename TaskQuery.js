@@ -3,7 +3,6 @@ export function saveTask(data) {
   return `mutation {
             taskSave(
             task: {
-              id: ${data.id || 0},
               time: ${data.time},
               hour: "${data.hour}",
               name: "${data.name}",
