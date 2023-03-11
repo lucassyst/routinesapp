@@ -14,10 +14,18 @@ export function saveTask(data) {
     }`;
 }
 
-export function listTaks() {
+export function deleteTask(idTask) {
+  console.log("taskId:", idTask);
+  return `mutation {
+            taskDelete(
+              idTask: ${idTask}
+            )
+    }`;
+}
+
+export function listTasks() {
   return `{
     listAllTasks {
-            id
             time
             hour
             name
