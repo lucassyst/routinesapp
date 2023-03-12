@@ -3,7 +3,6 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { useForm, Controller } from "react-hook-form";
@@ -11,17 +10,13 @@ import { saveTask, listTasks, deleteTask } from "./TaskQuery";
 import { GraphQLProvider } from "./GraphQL";
 import { useState, useEffect } from "react";
 import { IconButton } from "react-native-paper";
+import { TextField } from "./components/TextField";
 
-const TextField = ({ label, ...inputProps }) => (
-  <View style={styles.container}>
-    <Text style={styles.label}>{label}</Text>
-    <TextInput style={styles.input} {...inputProps} />
-  </View>
-);
 
 export default function App() {
   const { setValue, control, handleSubmit } = useForm();
   const [tasks, setTasks] = useState([]);
+  const [dtoId, setDtoId] = useState(0);
 
   const clearInputs = () => {
     setValue("name", "");
@@ -31,7 +26,7 @@ export default function App() {
   };
 
   const setInputs = (data) => {
-    console.log(data);
+    setDtoId(data.id);
     setValue("name", data.name);
     setValue("time", `${data.time}`);
     setValue("hour", data.hour);
@@ -39,10 +34,14 @@ export default function App() {
   };
 
   const saveMutation = async (data) => {
-    mutation = saveTask(data);
+    const newData = {
+      ...data,
+      id: `${dtoId}`
+    };
+    const mutation = saveTask(newData);
+    setDtoId(0);
     GraphQLProvider(mutation)
       .then(() => {
-        console.log("sucess");
         listAllTasks();
         clearInputs();
       })
@@ -52,10 +51,9 @@ export default function App() {
   };
 
   const deleteMutation = async (id) => {
-    mutation = deleteTask(id);
+    const mutation = deleteTask(id);
     GraphQLProvider(mutation)
       .then(() => {
-        console.log("sucess");
         listAllTasks();
       })
       .catch((error) => {
@@ -64,8 +62,7 @@ export default function App() {
   };
 
   const listAllTasks = async () => {
-    console.log("aqui");
-    query = listTasks();
+    const query = listTasks();
     GraphQLProvider(query)
       .then((res) => {
         console.log(res.listAllTasks);
@@ -140,6 +137,7 @@ export default function App() {
 
         <Button onPress={handleSubmit(onSubmit)} title={"Salvar"} />
         {tasks.map((item) => {
+          console.log("item:",item);
           return (
             <View style={styles.containerList}>
               <Text style={styles.itens}>{item.name}</Text>
