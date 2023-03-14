@@ -3,7 +3,6 @@ import { useForm, Controller } from "react-hook-form";
 import { saveTask, listTasks, deleteTask } from "../TaskQuery";
 import { GraphQLProvider } from "../GraphQL";
 import { useState, useEffect } from "react";
-import { IconButton } from "react-native-paper";
 import TextField from "../components/TextField";
 
 export default function TaskForm() {
@@ -128,30 +127,7 @@ export default function TaskForm() {
               />
             )}
           />
-
           <Button onPress={handleSubmit(onSubmit)} title={"Salvar"} />
-          {tasks.map((item) => {
-            console.log("item:", item);
-            return (
-              <View style={styles.containerList}>
-                <Text style={styles.itens}>{item.name}</Text>
-                <Text style={styles.itens}>{item.hour}</Text>
-                <Text style={styles.itens}>{item.time}</Text>
-                <IconButton
-                  style={styles.itens}
-                  icon="pencil"
-                  size={20}
-                  onPress={() => setInputs(item)}
-                />
-                <IconButton
-                  style={styles.itens}
-                  icon="delete"
-                  size={20}
-                  onPress={() => deleteMutation(item.id)}
-                />
-              </View>
-            );
-          })}
         </View>
       </SafeAreaView>
     </>
@@ -165,13 +141,5 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     alignItems: "center",
     justifyContent: "center",
-  },
-  containerList: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  itens: {
-    margin: 10,
-  },
+  }
 });

@@ -1,5 +1,11 @@
 import TaskForm from "./screens/TaskForm";
+import TaskList from "./screens/TaskList";
 
 export default function App() {
-  <TaskForm />;
+  return (
+    <>
+      <TaskForm />
+      <TaskList />
+    </>
+  );
 }
