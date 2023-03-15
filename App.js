@@ -1,11 +1,11 @@
-import TaskForm from "./screens/TaskForm";
-import TaskList from "./screens/TaskList";
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import Router from "./Router";
 
 export default function App() {
   return (
-    <>
-      <TaskForm />
-      <TaskList />
-    </>
+    <NavigationContainer>
+      <Router />
+    </NavigationContainer>
   );
 }

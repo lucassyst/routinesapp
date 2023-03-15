@@ -1,13 +1,12 @@
 import { Button, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { useForm, Controller } from "react-hook-form";
-import { saveTask, listTasks, deleteTask } from "../TaskQuery";
+import { saveTask, deleteTask } from "../TaskQuery";
 import { GraphQLProvider } from "../GraphQL";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import TextField from "../components/TextField";
 
 export default function TaskForm() {
   const { setValue, control, handleSubmit } = useForm();
-  const [tasks, setTasks] = useState([]);
   const [dtoId, setDtoId] = useState(0);
 
   const clearInputs = () => {
@@ -53,26 +52,10 @@ export default function TaskForm() {
       });
   };
 
-  const listAllTasks = async () => {
-    const query = listTasks();
-    GraphQLProvider(query)
-      .then((res) => {
-        console.log(res.listAllTasks);
-        setTasks(res.listAllTasks);
-      })
-      .catch((error) => {
-        console.error("==> error ==> ", error);
-      });
-  };
-
   const onSubmit = (data) => {
     console.log(data);
     saveMutation(data);
   };
-
-  useEffect(() => {
-    listAllTasks();
-  }, []);
 
   return (
     <>
@@ -141,5 +124,5 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     alignItems: "center",
     justifyContent: "center",
-  }
+  },
 });
