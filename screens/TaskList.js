@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View, IconButton, SafeAreaView } from "react-native";
+import { StyleSheet, Text, View, SafeAreaView, Button, FlatList } from "react-native";
 import { useState, useEffect } from "react";
+import { IconButton, Card } from 'react-native-paper';
 import { useNavigation } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { listTasks } from "../TaskQuery";
 import { GraphQLProvider } from "../GraphQL";
 
@@ -28,37 +28,38 @@ export default function TaskList() {
 
   return (
     <>
+      <View>
+        <IconButton
+                    icon="plus"
+                    size={20}
+                    onPress={() => navigation.navigate('TaskForm')} />
+      </View>
       <SafeAreaView style={styles.container}>
-        <View style={styles.container}>
-          <IconButton
-            style={styles.itens}
-            icon="pencil"
-            size={20}
-            onPress={() => navigation.navigate("TaskForm", {})}
-          />
-          {tasks.map((item) => {
-            console.log("item:", item);
-            return (
-              <View style={styles.containerList}>
-                <Text style={styles.itens}>{item.name}</Text>
-                <Text style={styles.itens}>{item.hour}</Text>
-                <Text style={styles.itens}>{item.time}</Text>
-                <IconButton
+      {tasks.length > 0 
+        ? <FlatList data={tasks} renderItem={({item}) =>
+        <>  
+            <Card style={styles.card}>
+              <Text style={styles.itens}>{item.name}</Text>
+              <Text style={styles.itens}>{item.hour}</Text>
+              <Text style={styles.itens}>{item.time}</Text>
+              <IconButton
                   style={styles.itens}
                   icon="pencil"
                   size={20}
-                  onPress={() => setInputs(item)}
-                />
-                <IconButton
+                  onPress={() => setInputs(item)} />
+              <IconButton
                   style={styles.itens}
                   icon="delete"
                   size={20}
-                  onPress={() => deleteMutation(item.id)}
-                />
-              </View>
-            );
-          })}
-        </View>
+                  onPress={() => deleteMutation(item.id)} />
+              </Card>
+        </>} >
+            </FlatList> 
+        : <View style={styles.container}> 
+            <Text>Você não possui nenhuma tarefa. Crie uma para começar o dia.</Text>
+            <Button onPress={() => navigation.navigate('TaskForm')} title={"Criar Tarefa"} />
+          </View>
+        }
       </SafeAreaView>
     </>
   );
@@ -79,5 +80,9 @@ const styles = StyleSheet.create({
   },
   itens: {
     margin: 10,
+  },
+  card: {
+    display: "flex",
+    flexDirection: "row",
   },
 });
