@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:routines_app/app/di/service_locator.dart';
+import 'package:routines_app/app/pages/login/controller/login_controller.dart';
+import 'package:routines_app/app/pages/login/login_page.dart';
+import 'package:routines_app/app/pages/login/signup_page.dart';
+
+import '../pages/home/home_page.dart';
+import '../pages/splash/controller/splash_controller.dart';
+import '../pages/splash/splash_page.dart';
+
+class AppRoutes {
+  static final routes = {
+    '/': (context) => SplashPage(
+          controller: ServiceLocator().get<SplashController>(),
+        ),
+    '/login': (context) =>
+        LoginPage(controller: ServiceLocator().get<LoginController>()),
+    '/home': (context) => const HomePage(),
+    '/signup': (context) =>
+        SignupPage(controller: ServiceLocator().get<LoginController>()),
+  };
+
+  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    final builder = routes[settings.name];
+    if (builder != null) {
+      return MaterialPageRoute(
+        builder: builder,
+        settings: settings,
+      );
+    }
+    return MaterialPageRoute(
+        builder: (context) =>
+            const Scaffold(body: Center(child: Text('NotFound'))));
+  }
+}
