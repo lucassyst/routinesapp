@@ -1,4 +1,6 @@
-import 'package:routines_app/app/domain/entities/User.dart';
+import 'dart:convert';
+
+import 'package:routines_app/app/domain/entities/user.dart';
 import 'package:routines_app/app/services/local_storage/local_storage_service.dart';
 
 import '../../domain/entities/credential.dart';

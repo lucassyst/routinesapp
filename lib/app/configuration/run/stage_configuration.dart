@@ -5,6 +5,6 @@ class StageConfiguration extends AppConfig {
       : super(
           type: AppType.stage,
           values:
-              AppValues(apiUrl: 'http://localhost:62778/routinesapi'),
+              AppValues(apiUrl: 'http://localhost:8080/routinesapi'),
         );
 }

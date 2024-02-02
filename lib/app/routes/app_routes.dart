@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/di/service_locator.dart';
+import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
+import 'package:routines_app/app/pages/goal/goal_page.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
 import 'package:routines_app/app/pages/login/login_page.dart';
 import 'package:routines_app/app/pages/login/signup_page.dart';
+import 'package:routines_app/app/pages/task/controller/task_controller.dart';
+import 'package:routines_app/app/pages/task/task_page.dart';
 
 import '../pages/home/home_page.dart';
 import '../pages/splash/controller/splash_controller.dart';
@@ -18,6 +22,10 @@ class AppRoutes {
     '/home': (context) => const HomePage(),
     '/signup': (context) =>
         SignupPage(controller: ServiceLocator().get<LoginController>()),
+    '/task': (context) =>
+        TaskPage(controller: ServiceLocator().get<TaskController>()),
+    '/goal': (context) =>
+        GoalPage(controller: ServiceLocator().get<GoalController>()),
   };
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {

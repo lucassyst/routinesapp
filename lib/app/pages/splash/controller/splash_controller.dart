@@ -14,6 +14,7 @@ class SplashController with Controller {
       return;
     }
     navigateToHome();
+
   }
 
   @override

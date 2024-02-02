@@ -4,6 +4,6 @@ class DevelopmentConfiguration extends AppConfig {
   DevelopmentConfiguration()
       : super(
           type: AppType.development,
-          values: AppValues(apiUrl: 'http://localhost:62778/routinesapi'),
+          values: AppValues(apiUrl: 'http://192.168.0.12:8080/routinesapi'),
         );
 }

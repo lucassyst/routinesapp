@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,7 +15,8 @@ void main() async {
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
   await Injection.setupLocator();
-  const appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'prod');
+  const appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
+  log('APP_ENV: $appEnv');
   switch (appEnv) {
     case 'stage':
       StageConfiguration();

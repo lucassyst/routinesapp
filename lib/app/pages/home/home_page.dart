@@ -21,8 +21,24 @@ class HomePage extends StatelessWidget {
         ],
         title: const Text('Rotinas'),
       ),
-      body: const Center(
-        child: Text('Home Page'),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                Navigation.pushNamed('/task');
+              },
+              child: Text('Tarefa'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigation.pushNamed('/goal');
+              },
+              child: Text('Meta'),
+            ),
+          ],
+        ),
       ),
     );
   }

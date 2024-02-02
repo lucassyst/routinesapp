@@ -26,6 +26,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(),
       body: Column(
         children: [
           Stack(
@@ -114,9 +115,9 @@ class _LoginPageState extends State<LoginPage> {
                         },
                       ),
                     ),
-                    ElevatedButton(
+                    TextButton(
                         onPressed: () {
-                          Navigation.pushReplacement('/signup');
+                          Navigation.pushNamed('/signup');
                         },
                         child: Text('Cadastrar-se')),
                     ValueListenableBuilder(

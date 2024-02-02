@@ -1,0 +1,31 @@
+import 'package:drift/drift.dart';
+import 'package:routines_app/app/services/database/implementations/drift/tables/goal/goal.dart';
+
+class TaskTable extends Table {
+  @override
+  String get tableName => 'TASK';
+
+  TextColumn get uuid => text().named('UUID').unique()();
+
+  IntColumn get id => integer().named('ID').unique()();
+
+  IntColumn get time => integer().named('TIME')();
+
+  TextColumn get creationDate => text().named('CREATION_DATE')();
+
+  TextColumn get beginTaskDate => text().named('BEGIN_DATE')();
+
+  TextColumn get endTaskDate => text().named('END_DATE')();
+
+  TextColumn get description => text().named('DESCRIPTION')();
+
+  BoolColumn get isDone => boolean().named('DONE')();
+
+  TextColumn get name => text().named('NAME')();
+
+  IntColumn get sync =>
+      integer().named('SINCRONIZADO').withDefault(const Constant(0))();
+
+  IntColumn get goal => integer().named('ID_GOAL').references(GoalTable, #id)();
+
+}

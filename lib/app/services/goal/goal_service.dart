@@ -1,0 +1,158 @@
+import 'package:routines_app/app/domain/entities/goal.dart';
+import 'package:routines_app/app/domain/entities/return_data.dart';
+import 'package:routines_app/app/domain/queries/goal_query.dart';
+import 'package:routines_app/app/services/database/implementations/drift/daos/goal/goal.dart';
+import 'package:routines_app/app/services/database/implementations/drift/i_database.dart';
+import 'package:routines_app/app/services/goal/i_goal_service.dart';
+import 'package:routines_app/app/services/http/http_error.dart';
+import 'package:routines_app/app/services/http/http_service.dart';
+
+class GoalService implements IGoalService {
+
+  final IDatabaseProvider databaseProvider;
+
+  GoalService({
+    required this.databaseProvider,
+  });
+
+  @override
+  Future<bool> save(Goal goal) async {
+    try {
+      await databaseProvider.getDAO<GoalDAO>().save(goal);
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<Goal?> findByUuid(String uuid) async {
+    try {
+      final result = await databaseProvider.getDAO<GoalDAO>().findByUuid(uuid);
+      return result;
+    } catch(e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<List<Goal>> findAllLocal() async {
+    try {
+      final result = await databaseProvider.getDAO<GoalDAO>().findAll();
+      return result;
+    } catch(e) {
+      return [];
+    }
+  }
+
+  @override
+  Future<List<Goal>> findAllDeSync() async {
+    try {
+      final result = await databaseProvider.getDAO<GoalDAO>().findAllDeSync();
+      return result;
+    } catch(e) {
+      return [];
+    }
+  }
+
+  @override
+  Future<bool> deleteAllLocal() async {
+    try {
+      await databaseProvider.getDAO<GoalDAO>().deleteAll();
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> markAsSynced(List<Goal> data) async {
+    for (final item in data) {
+      await databaseProvider.getDAO<GoalDAO>().markAsSynced(item);
+    }
+  }
+
+  @override
+  Future<ReturnData> saveAll(List<Goal> goals) async {
+    try {
+      final response = await HttpService.instance
+          .graphQL(data: goalSaveAll(goals.map((goal) => goal.toGraph()).toList()));
+      return ReturnData(
+        data: response.data,
+        statusCode: 200,
+      );
+    } on HttpError catch (error) {
+      return ReturnData(
+        message: error.message,
+        statusCode: error.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<ReturnData> findAllRemote() async {
+    try {
+      final response = await HttpService.instance.graphQL(data: goalFindAll());
+      return ReturnData(
+        data: response.data,
+        statusCode: 200,
+      );
+    } on HttpError catch (error) {
+      return ReturnData(
+        message: error.message,
+        statusCode: error.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<ReturnData> syncDataFromOnlineToOffline() async {
+    try {
+      var result = await findAllRemote();
+      List<Goal> updatedResult = List.from(result.data);
+      if (result.data.isNotEmpty) {
+        final deSync = await findAllDeSync();
+        await deleteAllLocal();
+        if(deSync.isNotEmpty){
+          for (var element2 in deSync) {
+            for (int i = 0; i < updatedResult.length; i++) {
+              if (updatedResult[i].id == element2.id) {
+                updatedResult[i] = element2;
+              }
+            }
+          }
+        }
+        for (var element in updatedResult) {
+          await save(element);
+        }
+      }
+      return ReturnData(
+        data: true,
+        statusCode: 200,
+      );
+    } on HttpError catch (error) {
+      return ReturnData(
+        message: error.message,
+        statusCode: error.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<ReturnData> sync(List<Goal> goals) async {
+    try {
+      final response = await HttpService.instance
+          .graphQL(data: goalSync(goals.map((goal) => goal.toGraph()).toList()));
+      markAsSynced(response.data);
+      return ReturnData(
+        data: response.data,
+        statusCode: 200,
+      );
+    } on HttpError catch (error) {
+      return ReturnData(
+        message: error.message,
+        statusCode: error.statusCode,
+      );
+    }
+  }
+}

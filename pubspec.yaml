@@ -21,16 +21,27 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  easy_localization: 3.0.2
   get_it: 7.6.0
   shared_preferences: 2.1.1
   cupertino_icons: ^1.0.2
   http: 1.0.0
+  drift: 2.9.0
+  sqlite3_flutter_libs: 0.5.0
+  uuid: 3.0.5
+  path_provider: 2.0.2
+  intl: ^0.18.1
+  connectivity_plus: 4.0.1
+  flutter_triple: 2.0.1
+  flutter_modular: 5.0.3
 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^2.0.0
+  drift_dev: 2.9.0
+  build_runner: 2.4.5
 
 flutter:
   uses-material-design: true
