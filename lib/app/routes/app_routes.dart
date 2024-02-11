@@ -5,6 +5,8 @@ import 'package:routines_app/app/pages/goal/goal_page.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
 import 'package:routines_app/app/pages/login/login_page.dart';
 import 'package:routines_app/app/pages/login/signup_page.dart';
+import 'package:routines_app/app/pages/sync/controller/sync_controller.dart';
+import 'package:routines_app/app/pages/sync/sync_page.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 import 'package:routines_app/app/pages/task/task_page.dart';
 
@@ -26,6 +28,8 @@ class AppRoutes {
         TaskPage(controller: ServiceLocator().get<TaskController>()),
     '/goal': (context) =>
         GoalPage(controller: ServiceLocator().get<GoalController>()),
+    '/sync': (context) =>
+        SyncPage(controller: ServiceLocator().get<SyncController>()),
   };
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {

@@ -11,11 +11,11 @@ import '../../domain/errors/unauthenticated.dart';
 import 'widgets/expansion_panel_list_sync.dart';
 
 class SyncPage extends StatefulWidget {
-  final SyncController store;
+  final SyncController controller;
 
   const SyncPage({
     super.key,
-    required this.store,
+    required this.controller,
   });
 
   @override
@@ -23,13 +23,13 @@ class SyncPage extends StatefulWidget {
 }
 
 class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
-  SyncController get store => widget.store;
+  SyncController get controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    store.init();
-    store.observer(
+    controller.init();
+    controller.observer(
       //onError: (error) => SnackbarManagerWidget.showMessage(context, error),
     );
   }
@@ -37,19 +37,19 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return TripleBuilder<SyncController, SyncState>(
-      store: store,
+      controller: controller,
       builder: (context, triple) {
         if (triple.error is NoConnectionError) {
           return NoInternetWidget(
             onTryAgain: () {
-              store.sync();
+              controller.sync();
             },
           );
         }
         if (triple.error is UnauthenticatedError) {
           return UnauthenticatedWidget(
             onTryAgain: () {
-              store.sync();
+              controller.sync();
             },
           );
         }
@@ -67,12 +67,12 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            floatingActionButton: store.hasRecords
+            floatingActionButton: controller.hasRecords
                 ? ShimmerWidget(
                     child: ShimmerLoadingWidget(
                       isLoading: triple.state.isSyncing,
                       child: FloatingActionButton(
-                        onPressed: store.sync,
+                        onPressed: controller.sync,
                         child: const Icon(Icons.upload),
                       ),
                     ),

@@ -1,14 +1,16 @@
 import 'dart:io';
 
+import 'package:badges/badges.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/entities/user.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
-import 'package:routines_app/app/routes/app_routes.dart';
 import 'package:routines_app/app/services/local_storage/i_local_storage_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
+import 'package:routines_app/app/widgets/drawer/drawer_widget.dart';
 
 class ScaffoldWidget extends StatefulWidget {
   final Widget body;
@@ -92,7 +94,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
           ListTile(
             leading: const Icon(Icons.exit_to_app),
             title: Text(
-              'labels.exit'.translate(),
+              'labels.exit'.tr(),
             ),
             onTap: () {
               if (syncCount > 0) {
@@ -164,15 +166,15 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
   void logout() async {
     removeSync();
     //await appointmentUseCase.deleteDataToOffline();
-    await authUseCase.logout();
+    //await authUseCase.logout();
   }
 
   void removeSync() async {
-    await localStorage.removeKey(AppConstants.LOCAL_STORAGE_LAST_SYNC_KEY);
+    //await localStorage.removeKey(AppConstants.LOCAL_STORAGE_LAST_SYNC_KEY);
   }
 
-  Future<UserCAEntity?> getUser() async {
-    return await localStorage.getUserCA();
+  Future<User?> getUser() async {
+    return await localStorage.getUser();
   }
 
   getLeadingWidth() {
@@ -212,7 +214,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 15),
                     child: Text(
-                      'alerts.records_exist_sync'.translate(),
+                      'alerts.records_exist_sync'.tr(),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -229,7 +231,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               showConfirmExitModal();
             },
             child: Text(
-              'labels.no'.translate().toUpperCase(),
+              'labels.no'.tr().toUpperCase(),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.error,
@@ -239,10 +241,10 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
           TextButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
-              AppNavigation.pushNamed(AppRoutes.sync);
+              Navigation.pushNamed('/sync');
             },
             child: Text(
-              'labels.yes'.translate().toUpperCase(),
+              'labels.yes'.tr().toUpperCase(),
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
               ),
@@ -269,7 +271,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 15),
                     child: Text(
-                      'alerts.logout-title'.translate(),
+                      'alerts.logout-title'.tr(),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -285,7 +287,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               Navigator.of(dialogContext).pop();
             },
             child: Text(
-              'labels.no'.translate().toUpperCase(),
+              'labels.no'.tr().toUpperCase(),
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
               ),
@@ -297,7 +299,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               logout();
             },
             child: Text(
-              'labels.yes'.translate().toUpperCase(),
+              'labels.yes'.tr().toUpperCase(),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.error,
                 fontWeight: FontWeight.bold,
@@ -315,7 +317,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
       child: Badge(
         position: BadgePosition.topStart(top: 2),
         onTap: () {
-          Navigation.pushNamed(AppRoutes.sync);
+          Navigation.pushNamed('/sync');
         },
         showBadge: syncCount > 0,
         badgeContent: Text(
@@ -329,7 +331,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
         child: IconButton(
           splashRadius: 24,
           onPressed: () {
-            AppNavigation.pushNamed(AppRoutes.sync);
+            Navigation.pushNamed('/sync');
           },
           icon: const Icon(
             Icons.cloud_upload_outlined,
