@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:routines_app/app/domain/widgets/scaffold/scaffold_widget.dart';
 import 'package:routines_app/app/services/login/login_service.dart';
 
 import '../../services/navigation/navigation.dart';
@@ -8,19 +9,9 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            onPressed: () {
-              LoginService.instance.logout();
-              Navigation.pushReplacement('/');
-            },
-            icon: const Icon(Icons.logout),
-          ),
-        ],
-        title: const Text('Rotinas'),
-      ),
+    return ScaffoldWidget(
+      title: 'Routines',
+      withDrawer: true,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

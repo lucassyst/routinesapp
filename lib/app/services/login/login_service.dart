@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:routines_app/app/domain/entities/User.dart' as UserInfo;
 import 'package:routines_app/app/domain/entities/user.dart';
 import 'package:routines_app/app/services/local_storage/local_storage_service.dart';
 
 import '../../domain/entities/credential.dart';
 import '../../domain/entities/return_data.dart';
+import '../../domain/queries/user_query.dart';
 import '../http/http_error.dart';
 import '../http/http_service.dart';
 import 'i_login_service.dart';
@@ -26,6 +28,8 @@ class LoginService implements ILoginService {
           },
           data: credential.toJson());
       await LocalStorageService.instance.saveToken(response.data['token']);
+      final user = await HttpService.instance.graphQL(data: infoUser(response.data['token']));
+      await LocalStorageService.instance.saveUser(UserInfo.User.fromMapNoSensitive(user.data['data']['info']));
       return ReturnData(
         data: response.data,
         statusCode: 200,

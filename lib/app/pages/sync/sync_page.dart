@@ -37,7 +37,7 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return TripleBuilder<SyncController, SyncState>(
-      controller: controller,
+      store: controller,
       builder: (context, triple) {
         if (triple.error is NoConnectionError) {
           return NoInternetWidget(

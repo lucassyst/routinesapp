@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/entities/User.dart';
+
 class LocalStorageService {
   static final LocalStorageService _instance = LocalStorageService._();
 
@@ -65,6 +67,30 @@ class LocalStorageService {
     return response;
   }
 
+  Future<bool> saveUser(User user) async {
+    try {
+      final preferenceInstance = await getInstanceOfSharedPreferences();
+      final result = await preferenceInstance.setString(
+        '@routines_user',
+        user.toJsonNoSensitive(),
+      );
+      return result;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  Future<User?> getUser() async {
+    final preferenceInstance = await getInstanceOfSharedPreferences();
+    final response = preferenceInstance.getString(
+      '@routines_user',
+    );
+    if (response == null || response.isEmpty) {
+      return null;
+    }
+    return User.fromJsonNoSensitive(response);
+  }
+
   Future<bool> saveToken(String token) async {
     try {
       final preferenceInstance = await getInstanceOfSharedPreferences();
@@ -73,6 +99,21 @@ class LocalStorageService {
         token,
       );
       return result;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  Future<bool> removeKeys() async {
+    try {
+      final preferenceInstance = await getInstanceOfSharedPreferences();
+      final resultT = await preferenceInstance.remove(
+        '@routines_token',
+      );
+      final resultU = await preferenceInstance.remove(
+        '@routines_user',
+      );
+      return resultT && resultU;
     } catch (error) {
       return false;
     }

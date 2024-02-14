@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
-import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 
 class GoalPage extends StatefulWidget {
   final GoalController controller;
