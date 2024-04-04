@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/services/goal/goal_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
@@ -48,7 +49,7 @@ class GoalController extends ValueNotifier<GoalState> {
     return Goal(
       name: nameController.text,
       description: descriptionController.text,
-      deadline: deadlineController.text != '' ? DateTime.parse(deadlineController.text) : DateTime.now(),
+      deadline: deadlineController.text != '' ? DateFormat('dd/MM/yyyy HH:mm:ss').parse(deadlineController.text) : DateTime.now(),
     );
   }
 

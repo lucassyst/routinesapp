@@ -10,46 +10,46 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    Map<String, double> dataMap = {
-      'Flutter': 5,
-      'React': 3,
-      'Angular': 2,
-      'Vue': 2,
-    };
-
     return ScaffoldWidget(
       title: 'Routines',
       withDrawer: true,
       body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-            PieChart(
-            dataMap: dataMap,
-            chartType: ChartType.disc,
-            animationDuration: Duration(milliseconds: 800),
-            chartRadius: MediaQuery
-                .of(context)
-                .size
-                .width / 2,
-            colorList: [Colors.blue, Colors.green, Colors.red, Colors.yellow],
-          );
-          ElevatedButton(
-          onPressed: () {
-    Navigation.pushNamed('/task');
-    },
-      child: Text('Tarefa'),
-    ),
-    ElevatedButton(
-    onPressed: () {
-    Navigation.pushNamed('/goal');
-    },
-    child: Text('Meta'),
-    ),
-    ],
-    ),
-    ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            pie(context),
+            ElevatedButton(
+              onPressed: () {
+                Navigation.pushNamed('/task');
+              },
+              child: Text('Tarefa'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigation.pushNamed('/goal');
+              },
+              child: Text('Meta'),
+            ),
+          ],
+        ),
+      ),
     );
   }
+}
+
+Widget pie(BuildContext context) {
+  Map<String, double> dataMap = {
+    'Flutter': 5,
+    'React': 3,
+    'Angular': 2,
+    'Vue': 2,
+  };
+
+  return PieChart(
+    dataMap: dataMap,
+    chartType: ChartType.disc,
+    animationDuration: Duration(milliseconds: 800),
+    chartRadius: MediaQuery.of(context).size.width / 2,
+    colorList: [Colors.blue, Colors.green, Colors.red, Colors.yellow],
+  );
 }
