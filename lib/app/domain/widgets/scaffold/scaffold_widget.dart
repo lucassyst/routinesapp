@@ -4,13 +4,16 @@ import 'package:badges/badges.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:routines_app/app/domain/entities/User.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
-import 'package:routines_app/app/domain/entities/user.dart';
+import 'package:routines_app/app/domain/utils/app_assets.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
 import 'package:routines_app/app/services/local_storage/i_local_storage_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/widgets/drawer/drawer_widget.dart';
+
+import '../../../services/local_storage/local_storage_service.dart';
 
 class ScaffoldWidget extends StatefulWidget {
   final Widget body;
@@ -50,7 +53,7 @@ class ScaffoldWidget extends StatefulWidget {
 }
 
 class _ScaffoldWidgetState extends State<ScaffoldWidget> {
-  final ILocalStorageService localStorage = Modular.get<ILocalStorageService>();
+  //final ILocalStorageService localStorage = Modular.get<ILocalStorageService>();
   //final IAppointmentUseCase appointmentUseCase =
   //    Modular.get<IAppointmentUseCase>();
   late BuildContext dialogContext;
@@ -75,7 +78,16 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
       uuid: syncAvailabilityCallbackKey,
       callback: updateSync,
     ));
-    getUser().then((value) => user = value);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    getUser().then((user) {
+      setState(() {
+        this.user = user;
+      });
+    });
   }
 
   @override
@@ -167,6 +179,10 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
     removeSync();
     //await appointmentUseCase.deleteDataToOffline();
     //await authUseCase.logout();
+    final response = await LocalStorageService.instance.removeKeys();
+    if (response) {
+      Navigation.pushNamed('/login');
+    }
   }
 
   void removeSync() async {
@@ -174,7 +190,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
   }
 
   Future<User?> getUser() async {
-    return null; //await localStorage.getUser();
+    return await LocalStorageService.instance.getUser();
   }
 
   getLeadingWidth() {

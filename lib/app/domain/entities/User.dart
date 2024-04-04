@@ -3,25 +3,32 @@ import 'dart:convert';
 class User {
   final String name;
   final String email;
-  final DateTime birthDate;
-  final String login;
-  final String password;
+  DateTime? birthDate;
+  String? login;
+  String? password;
 
   User({
     required this.name,
     required this.email,
-    required this.birthDate,
-    required this.login,
-    required this.password,
+    this.birthDate,
+    this.login,
+    this.password,
   });
 
   Map<String, dynamic> toMap() {
     return {
       'name': name,
       'email': email,
-      'birthDate': birthDate.millisecondsSinceEpoch,
+      'birthDate': birthDate!.millisecondsSinceEpoch,
       'login': login,
       'password': password,
+    };
+  }
+
+  Map<String, dynamic> toMapNoSensitive() {
+    return {
+      'name': name,
+      'email': email,
     };
   }
 
@@ -35,7 +42,18 @@ class User {
     );
   }
 
+  factory User.fromMapNoSensitive(Map<String, dynamic> map) {
+    return User(
+      name: map['name'],
+      email: map['email'],
+    );
+  }
+
+  String toJsonNoSensitive() => json.encode(toMapNoSensitive());
+
   String toJson() => json.encode(toMap());
 
   factory User.fromJson(String source) => User.fromMap(json.decode(source));
+
+  factory User.fromJsonNoSensitive(String source) => User.fromMapNoSensitive(json.decode(source));
 }
