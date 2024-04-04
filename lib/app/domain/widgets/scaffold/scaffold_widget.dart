@@ -174,7 +174,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
   }
 
   Future<User?> getUser() async {
-    return await localStorage.getUser();
+    return null; //await localStorage.getUser();
   }
 
   getLeadingWidth() {
