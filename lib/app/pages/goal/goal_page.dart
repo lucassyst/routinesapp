@@ -24,11 +24,7 @@ class _GoalPageState extends State<GoalPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Meta'),
-      ),
-      body: Column(
+    return Column(
         children: [
           Expanded(
             child: Padding(
@@ -139,8 +135,7 @@ class _GoalPageState extends State<GoalPage> {
             ),
           )
         ],
-      ),
-    );
+      );
   }
 
   void showSnackBar(String message) {

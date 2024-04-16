@@ -3,10 +3,10 @@ import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/domain/localization/localization.dart';
-import 'package:routines_app/app/services/connectivity/implementations/connectivity_plus.dart';
-import 'package:routines_app/app/services/goal/goal_service.dart';
+import 'package:routines_app/app/services/connectivity/i_connectivity.dart';
+import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
-import 'package:routines_app/app/services/task/task_service.dart';
+import 'package:routines_app/app/services/task/i_task_service.dart';
 import 'package:routines_app/app/widgets/snackbar_manager/snackbar_manager_widget.dart';
 
 import '../../../domain/errors/network_error.dart';
@@ -26,9 +26,9 @@ class SyncState {
 
 class SyncController extends Store<SyncState> {
   final SyncAvailabilityObservable syncAvailabilityObservable;
-  final ConnectivityPlusService connectivityService;
-  final GoalService goalService;
-  final TaskService taskService;
+  final IConnectivityService connectivityService;
+  final IGoalService goalService;
+  final ITaskService taskService;
   //final IAuthUseCase authUseCase;
 
   SyncController({
@@ -49,7 +49,8 @@ class SyncController extends Store<SyncState> {
     }
     //final isValidToken = await authUseCase.refreshToken();
     //if (!isValidToken) {
-      final result = await Navigation.pushNamed('/login');
+      //final result =
+      await Navigation.pushNamed('/login');
      // if (result != true) {
      //   setError(UnauthenticatedError(), force: true);
      //   return false;

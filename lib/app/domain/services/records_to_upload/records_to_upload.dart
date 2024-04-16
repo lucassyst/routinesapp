@@ -3,8 +3,6 @@ import 'dart:developer';
 
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
-import 'package:routines_app/app/services/task/task_service.dart';
-
 import 'i_records_to_upload.dart';
 
 class RecordsToUploadService implements IRecordsToUploadService {
@@ -14,7 +12,7 @@ class RecordsToUploadService implements IRecordsToUploadService {
   final SyncAvailabilityObservable syncAvailabilityObservable;
 
   RecordsToUploadService({
-    required TaskService taskService,
+    required ITaskService taskService,
     required SyncAvailabilityObservable syncAvailabilityObservable,
   }) : this._internal(taskService, syncAvailabilityObservable);
 
@@ -39,7 +37,7 @@ class RecordsToUploadService implements IRecordsToUploadService {
     if (tasks.isEmpty) {
       log('Erro ao buscar registros para envio');
     } else {
-      syncAvailabilityObservable.notify(valueParam: tasks.length);
+      syncAvailabilityObservable.notify(taskValue: tasks.length);
     }
     log('====> FIM JOB CHECA QUANTIDADE DE REGISTRO PARA SINCRONIZAR <====');
   }

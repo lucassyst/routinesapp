@@ -17,8 +17,7 @@ class SyncAvailabilityObservable {
 
   factory SyncAvailabilityObservable() => _this;
 
-  static final SyncAvailabilityObservable _this =
-      SyncAvailabilityObservable._getInstance();
+  static final SyncAvailabilityObservable _this = SyncAvailabilityObservable._getInstance();
 
   SyncAvailabilityObservable._getInstance() : super();
 
@@ -37,16 +36,21 @@ class SyncAvailabilityObservable {
     _observers.removeWhere((subscriber) => subscriber.uuid == uuid);
   }
 
-  void notify({int? valueParam}) {
-    if (valueParam == null) {
+  void notify({int? taskValue, int? goalValue}) {
+    bool hasChanges = false;
+    if (taskValue == null &&
+        goalValue == null) {
       return;
     }
-    if (valueParam != null && valueParam != value.tasks) {
-      value.tasks = valueParam;
-      _notify(value);
+    if (taskValue != null && taskValue != value.tasks) {
+      value.tasks = taskValue;
+      hasChanges = true;
     }
-    if (valueParam != null && valueParam != value.goals) {
-      value.goals = valueParam;
+    if (goalValue != null && goalValue != value.goals) {
+      value.goals = goalValue;
+      hasChanges = true;
+    }
+    if (hasChanges) {
       _notify(value);
     }
   }

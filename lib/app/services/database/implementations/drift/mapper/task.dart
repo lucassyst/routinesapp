@@ -30,8 +30,9 @@ class TaskDBMapper {
       endTaskDate: entity.endTaskDate?.toIso8601String() ?? '',
       description: entity.description ?? '',
       name: entity.name,
-      isDone: entity.isDone == 1,
-      goal: entity.goal?.id ?? 0,
+      isDone: entity.isDone,
+      goalUuid: entity.goal?.uuid ?? '',
+      sync: entity.isSync ? 1 : 0,
     );
   }
 
@@ -40,10 +41,10 @@ class TaskDBMapper {
       uuid: data['TASK.UUID'],
       id: data['TASK.ID'],
       time: data['TASK.TIME'],
-      creationDate: DateTime.fromMillisecondsSinceEpoch(data['TASK.CREATION_DATE']),
-      beginTaskDate: DateTime.fromMillisecondsSinceEpoch(data['TASK.BEGIN_DATE']),
+      creationDate: DateTime.parse(data['TASK.CREATION_DATE']),
+      beginTaskDate: DateTime.parse(data['TASK.BEGIN_DATE']),
       endTaskDate: data['TASK.END_DATE'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(data['TASK.END_DATE'])
+          ? DateTime.parse(data['TASK.END_DATE'])
           : null,
       description: data['TASK.DESCRIPTION'],
       name: data['TASK.NAME'],
@@ -51,25 +52,27 @@ class TaskDBMapper {
       goal: data['TASK.GOAL'] != null
           ? GoalDBMapper.fromMap(data)
           : null,
+      isSync: data['TASK.SYNC'] == 1,
     );
   }
 
   static Task fromData(TaskTableData data) {
     return Task(
       uuid: data.uuid,
-      id: data.id ?? 0,
+      id: data.id,
       time: data.time,
-      creationDate: DateTime.fromMillisecondsSinceEpoch(data.creationDate as int),
-      beginTaskDate: DateTime.fromMillisecondsSinceEpoch(data.beginTaskDate as int),
-      endTaskDate: data.endTaskDate != null
-          ? DateTime.fromMillisecondsSinceEpoch(data.endTaskDate as int)
+      creationDate: DateTime.parse(data.creationDate),
+      beginTaskDate:DateTime.parse(data.beginTaskDate),
+      endTaskDate: data.endTaskDate != ''
+          ? DateTime.parse(data.endTaskDate)
           : null,
-      description: data.description ?? '',
+      description: data.description,
       name: data.name,
       isDone: data.isDone == 1,
-      goal: data.goal != null
+      goal: data.goalUuid != null && data.goalUuid != ''
           ? GoalDBMapper.fromData(data as GoalTableData)
           : null,
+      isSync: data.sync == 1,
     );
   }
 }

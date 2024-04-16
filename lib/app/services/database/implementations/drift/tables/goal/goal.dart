@@ -6,7 +6,7 @@ class GoalTable extends Table {
 
   TextColumn get uuid => text().named('UUID').unique()();
 
-  IntColumn get id => integer().named('ID').unique()();
+  IntColumn get id => integer().named('ID')();
 
   TextColumn get name => text().named('NAME')();
 

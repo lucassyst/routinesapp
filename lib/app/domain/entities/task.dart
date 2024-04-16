@@ -6,14 +6,14 @@ import 'package:routines_app/app/domain/utils/uuid.dart';
 class Task {
   final String uuid;
   final int? id;
-  final int time;
+  int time;
   final DateTime creationDate;
-  final DateTime beginTaskDate;
-  final DateTime? endTaskDate;
-  final String? description;
-  final String name;
-  final bool isDone;
-  final Goal? goal;
+  DateTime beginTaskDate;
+  DateTime? endTaskDate;
+  String? description;
+  String name;
+  bool isDone;
+  Goal? goal;
   bool isSync;
 
   Task({
@@ -29,6 +29,19 @@ class Task {
     this.isSync = false,
     uuid,
   }) : uuid = uuid ?? UuidUtils.generate();
+
+  Task.zero()
+      : id = 0,
+        time = 0,
+        creationDate = DateTime.now(),
+        beginTaskDate = DateTime.now(),
+        endTaskDate = null,
+        description = '',
+        name = '',
+        isDone = false,
+        goal = null,
+        isSync = false,
+        uuid = UuidUtils.generate();
 
   Map<String, dynamic> toMap() {
     return {

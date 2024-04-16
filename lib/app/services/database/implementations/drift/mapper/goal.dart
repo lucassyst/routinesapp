@@ -11,7 +11,7 @@ class GoalDBMapper {
       id: map['GOAL.ID'],
       name: map['GOAL.NAME'],
       description: map['GOAL.DESCRIPTION'],
-      deadline: DateTime.fromMillisecondsSinceEpoch(map['GOAL.DEADLINE']),
+      deadline: DateTime.parse(map['GOAL.DEADLINE']),
     );
   }
 
@@ -22,6 +22,7 @@ class GoalDBMapper {
       name: entity.name,
       description: entity.description ?? '',
       deadline: entity.deadline.toIso8601String(),
+      sync: entity.isSync ? 1 : 0,
     );
   }
 
@@ -31,7 +32,8 @@ class GoalDBMapper {
       id: data['GOAL.ID'],
       name: data['GOAL.NAME'],
       description: data['GOAL.DESCRIPTION'],
-      deadline: DateTime.fromMillisecondsSinceEpoch(data['GOAL.DEADLINE']),
+      deadline: DateTime.parse(data['GOAL.DEADLINE']),
+      isSync: data['GOAL.SYNC'] == 1,
     );
   }
 
@@ -42,6 +44,7 @@ class GoalDBMapper {
       name: data.name,
       description: data.description,
       deadline: DateTime.parse(data.deadline),
+      isSync: data.sync == 1,
     );
   }
 }

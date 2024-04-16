@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
-import 'package:routines_app/app/services/goal/goal_service.dart';
+import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 
 class GoalState {
@@ -23,7 +23,7 @@ class GoalController extends ValueNotifier<GoalState> {
   final TextEditingController deadlineController = TextEditingController();
   final TextEditingController nameController = TextEditingController();
   late Function(String message) showSnackBar;
-  final GoalService goalService;
+  final IGoalService goalService;
 
   GoalController({required this.goalService}) : super(const GoalState());
 

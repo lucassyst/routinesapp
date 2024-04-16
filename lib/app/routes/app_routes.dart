@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/di/service_locator.dart';
+import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/goal/goal_page.dart';
+import 'package:routines_app/app/pages/home/controller/home_controller.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
 import 'package:routines_app/app/pages/login/login_page.dart';
 import 'package:routines_app/app/pages/login/signup_page.dart';
@@ -21,11 +23,18 @@ class AppRoutes {
         ),
     '/login': (context) =>
         LoginPage(controller: ServiceLocator().get<LoginController>()),
-    '/home': (context) => const HomePage(),
+    '/home': (context) => HomePage(
+          controller: ServiceLocator().get<HomeController>(),
+        ),
     '/signup': (context) =>
         SignupPage(controller: ServiceLocator().get<LoginController>()),
-    '/task': (context) =>
-        TaskPage(controller: ServiceLocator().get<TaskController>()),
+    '/task': (context) {
+      final Task task = ModalRoute.of(context)!.settings.arguments as Task;
+      return TaskPage(
+        controller: ServiceLocator().get<TaskController>(),
+        task: task,
+      );
+    },
     '/goal': (context) =>
         GoalPage(controller: ServiceLocator().get<GoalController>()),
     '/sync': (context) =>

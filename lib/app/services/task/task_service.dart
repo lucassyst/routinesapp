@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:routines_app/app/domain/entities/return_data.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/domain/queries/task_query.dart';
@@ -51,6 +53,29 @@ class TaskService implements ITaskService {
       final result = await databaseProvider.getDAO<TaskDAO>().findAllDeSync();
       return result;
     } catch(e) {
+      log("error:" + e.toString());
+      return [];
+    }
+  }
+
+  @override
+  Future<List<Task>> findAllDone() async {
+    try {
+      final result = await databaseProvider.getDAO<TaskDAO>().findAllDone();
+      return result;
+    } catch(e) {
+      log("error:" + e.toString());
+      return [];
+    }
+  }
+
+  @override
+  Future<List<Task>> findAllNotDone() async {
+    try {
+      final result = await databaseProvider.getDAO<TaskDAO>().findAllNotDone();
+      return result;
+    } catch(e) {
+      log("error:" + e.toString());
       return [];
     }
   }
@@ -65,7 +90,7 @@ class TaskService implements ITaskService {
     }
   }
 
-  @override
+  //@override
   Future<void> markAsSynced(List<Task> data) async {
     for (final item in data) {
       await databaseProvider.getDAO<TaskDAO>().markAsSynced(item);

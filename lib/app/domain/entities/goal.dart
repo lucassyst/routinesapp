@@ -46,4 +46,18 @@ class Goal {
 
   factory Goal.fromJson(String source) => Goal.fromMap(json.decode(source));
 
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+
+    return other is Goal &&
+      other.uuid == uuid &&
+      other.deadline == deadline &&
+      other.description == description &&
+      other.name == name &&
+      other.isSync == isSync;
+  }
+
+  @override
+  int get hashCode => super.hashCode;
+
 }

@@ -20,9 +20,7 @@ class $GoalTableTable extends GoalTable
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
       'ID', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+      type: DriftSqlType.int, requiredDuringInsert: true);
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -40,8 +38,16 @@ class $GoalTableTable extends GoalTable
   late final GeneratedColumn<String> deadline = GeneratedColumn<String>(
       'DEADLINE', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _syncMeta = const VerificationMeta('sync');
   @override
-  List<GeneratedColumn> get $columns => [uuid, id, name, description, deadline];
+  late final GeneratedColumn<int> sync = GeneratedColumn<int>(
+      'SINCRONIZADO', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [uuid, id, name, description, deadline, sync];
   @override
   String get aliasedName => _alias ?? 'GOAL';
   @override
@@ -82,6 +88,10 @@ class $GoalTableTable extends GoalTable
     } else if (isInserting) {
       context.missing(_deadlineMeta);
     }
+    if (data.containsKey('SINCRONIZADO')) {
+      context.handle(_syncMeta,
+          sync.isAcceptableOrUnknown(data['SINCRONIZADO']!, _syncMeta));
+    }
     return context;
   }
 
@@ -101,6 +111,8 @@ class $GoalTableTable extends GoalTable
           .read(DriftSqlType.string, data['${effectivePrefix}DESCRIPTION'])!,
       deadline: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}DEADLINE'])!,
+      sync: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}SINCRONIZADO'])!,
     );
   }
 
@@ -116,12 +128,14 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
   final String name;
   final String description;
   final String deadline;
+  final int sync;
   const GoalTableData(
       {required this.uuid,
       required this.id,
       required this.name,
       required this.description,
-      required this.deadline});
+      required this.deadline,
+      required this.sync});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -130,6 +144,7 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
     map['NAME'] = Variable<String>(name);
     map['DESCRIPTION'] = Variable<String>(description);
     map['DEADLINE'] = Variable<String>(deadline);
+    map['SINCRONIZADO'] = Variable<int>(sync);
     return map;
   }
 
@@ -140,6 +155,7 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
       name: Value(name),
       description: Value(description),
       deadline: Value(deadline),
+      sync: Value(sync),
     );
   }
 
@@ -152,6 +168,7 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String>(json['description']),
       deadline: serializer.fromJson<String>(json['deadline']),
+      sync: serializer.fromJson<int>(json['sync']),
     );
   }
   @override
@@ -163,6 +180,7 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String>(description),
       'deadline': serializer.toJson<String>(deadline),
+      'sync': serializer.toJson<int>(sync),
     };
   }
 
@@ -171,13 +189,15 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
           int? id,
           String? name,
           String? description,
-          String? deadline}) =>
+          String? deadline,
+          int? sync}) =>
       GoalTableData(
         uuid: uuid ?? this.uuid,
         id: id ?? this.id,
         name: name ?? this.name,
         description: description ?? this.description,
         deadline: deadline ?? this.deadline,
+        sync: sync ?? this.sync,
       );
   @override
   String toString() {
@@ -186,13 +206,14 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
-          ..write('deadline: $deadline')
+          ..write('deadline: $deadline, ')
+          ..write('sync: $sync')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(uuid, id, name, description, deadline);
+  int get hashCode => Object.hash(uuid, id, name, description, deadline, sync);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -201,7 +222,8 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
           other.id == this.id &&
           other.name == this.name &&
           other.description == this.description &&
-          other.deadline == this.deadline);
+          other.deadline == this.deadline &&
+          other.sync == this.sync);
 }
 
 class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
@@ -210,6 +232,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
   final Value<String> name;
   final Value<String> description;
   final Value<String> deadline;
+  final Value<int> sync;
   final Value<int> rowid;
   const GoalTableCompanion({
     this.uuid = const Value.absent(),
@@ -217,6 +240,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     this.name = const Value.absent(),
     this.description = const Value.absent(),
     this.deadline = const Value.absent(),
+    this.sync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GoalTableCompanion.insert({
@@ -225,6 +249,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     required String name,
     required String description,
     required String deadline,
+    this.sync = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : uuid = Value(uuid),
         id = Value(id),
@@ -237,6 +262,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     Expression<String>? name,
     Expression<String>? description,
     Expression<String>? deadline,
+    Expression<int>? sync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -245,6 +271,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       if (name != null) 'NAME': name,
       if (description != null) 'DESCRIPTION': description,
       if (deadline != null) 'DEADLINE': deadline,
+      if (sync != null) 'SINCRONIZADO': sync,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -255,6 +282,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       Value<String>? name,
       Value<String>? description,
       Value<String>? deadline,
+      Value<int>? sync,
       Value<int>? rowid}) {
     return GoalTableCompanion(
       uuid: uuid ?? this.uuid,
@@ -262,6 +290,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       name: name ?? this.name,
       description: description ?? this.description,
       deadline: deadline ?? this.deadline,
+      sync: sync ?? this.sync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -284,6 +313,9 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     if (deadline.present) {
       map['DEADLINE'] = Variable<String>(deadline.value);
     }
+    if (sync.present) {
+      map['SINCRONIZADO'] = Variable<int>(sync.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -298,6 +330,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('deadline: $deadline, ')
+          ..write('sync: $sync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -321,9 +354,7 @@ class $TaskTableTable extends TaskTable
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
       'ID', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+      type: DriftSqlType.int, requiredDuringInsert: true);
   static const VerificationMeta _timeMeta = const VerificationMeta('time');
   @override
   late final GeneratedColumn<int> time = GeneratedColumn<int>(
@@ -369,14 +400,22 @@ class $TaskTableTable extends TaskTable
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
       'NAME', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _goalMeta = const VerificationMeta('goal');
+  static const VerificationMeta _syncMeta = const VerificationMeta('sync');
   @override
-  late final GeneratedColumn<int> goal = GeneratedColumn<int>(
-      'ID_GOAL', aliasedName, false,
+  late final GeneratedColumn<int> sync = GeneratedColumn<int>(
+      'SINCRONIZADO', aliasedName, false,
       type: DriftSqlType.int,
-      requiredDuringInsert: true,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _goalUuidMeta =
+      const VerificationMeta('goalUuid');
+  @override
+  late final GeneratedColumn<String> goalUuid = GeneratedColumn<String>(
+      'GOAL_UUID', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
       defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES GOAL (ID)'));
+          GeneratedColumn.constraintIsAlways('REFERENCES GOAL (UUID)'));
   @override
   List<GeneratedColumn> get $columns => [
         uuid,
@@ -388,7 +427,8 @@ class $TaskTableTable extends TaskTable
         description,
         isDone,
         name,
-        goal
+        sync,
+        goalUuid
       ];
   @override
   String get aliasedName => _alias ?? 'TASK';
@@ -460,11 +500,13 @@ class $TaskTableTable extends TaskTable
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
-    if (data.containsKey('ID_GOAL')) {
-      context.handle(
-          _goalMeta, goal.isAcceptableOrUnknown(data['ID_GOAL']!, _goalMeta));
-    } else if (isInserting) {
-      context.missing(_goalMeta);
+    if (data.containsKey('SINCRONIZADO')) {
+      context.handle(_syncMeta,
+          sync.isAcceptableOrUnknown(data['SINCRONIZADO']!, _syncMeta));
+    }
+    if (data.containsKey('GOAL_UUID')) {
+      context.handle(_goalUuidMeta,
+          goalUuid.isAcceptableOrUnknown(data['GOAL_UUID']!, _goalUuidMeta));
     }
     return context;
   }
@@ -493,8 +535,10 @@ class $TaskTableTable extends TaskTable
           .read(DriftSqlType.bool, data['${effectivePrefix}DONE'])!,
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}NAME'])!,
-      goal: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}ID_GOAL'])!,
+      sync: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}SINCRONIZADO'])!,
+      goalUuid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}GOAL_UUID']),
     );
   }
 
@@ -514,7 +558,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
   final String description;
   final bool isDone;
   final String name;
-  final int goal;
+  final int sync;
+  final String? goalUuid;
   const TaskTableData(
       {required this.uuid,
       required this.id,
@@ -525,7 +570,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       required this.description,
       required this.isDone,
       required this.name,
-      required this.goal});
+      required this.sync,
+      this.goalUuid});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -538,7 +584,10 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     map['DESCRIPTION'] = Variable<String>(description);
     map['DONE'] = Variable<bool>(isDone);
     map['NAME'] = Variable<String>(name);
-    map['ID_GOAL'] = Variable<int>(goal);
+    map['SINCRONIZADO'] = Variable<int>(sync);
+    if (!nullToAbsent || goalUuid != null) {
+      map['GOAL_UUID'] = Variable<String>(goalUuid);
+    }
     return map;
   }
 
@@ -553,7 +602,10 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       description: Value(description),
       isDone: Value(isDone),
       name: Value(name),
-      goal: Value(goal),
+      sync: Value(sync),
+      goalUuid: goalUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goalUuid),
     );
   }
 
@@ -570,7 +622,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       description: serializer.fromJson<String>(json['description']),
       isDone: serializer.fromJson<bool>(json['isDone']),
       name: serializer.fromJson<String>(json['name']),
-      goal: serializer.fromJson<int>(json['goal']),
+      sync: serializer.fromJson<int>(json['sync']),
+      goalUuid: serializer.fromJson<String?>(json['goalUuid']),
     );
   }
   @override
@@ -586,7 +639,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       'description': serializer.toJson<String>(description),
       'isDone': serializer.toJson<bool>(isDone),
       'name': serializer.toJson<String>(name),
-      'goal': serializer.toJson<int>(goal),
+      'sync': serializer.toJson<int>(sync),
+      'goalUuid': serializer.toJson<String?>(goalUuid),
     };
   }
 
@@ -600,7 +654,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
           String? description,
           bool? isDone,
           String? name,
-          int? goal}) =>
+          int? sync,
+          Value<String?> goalUuid = const Value.absent()}) =>
       TaskTableData(
         uuid: uuid ?? this.uuid,
         id: id ?? this.id,
@@ -611,7 +666,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
         description: description ?? this.description,
         isDone: isDone ?? this.isDone,
         name: name ?? this.name,
-        goal: goal ?? this.goal,
+        sync: sync ?? this.sync,
+        goalUuid: goalUuid.present ? goalUuid.value : this.goalUuid,
       );
   @override
   String toString() {
@@ -625,14 +681,15 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
           ..write('description: $description, ')
           ..write('isDone: $isDone, ')
           ..write('name: $name, ')
-          ..write('goal: $goal')
+          ..write('sync: $sync, ')
+          ..write('goalUuid: $goalUuid')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(uuid, id, time, creationDate, beginTaskDate,
-      endTaskDate, description, isDone, name, goal);
+      endTaskDate, description, isDone, name, sync, goalUuid);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -646,7 +703,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
           other.description == this.description &&
           other.isDone == this.isDone &&
           other.name == this.name &&
-          other.goal == this.goal);
+          other.sync == this.sync &&
+          other.goalUuid == this.goalUuid);
 }
 
 class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
@@ -659,7 +717,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
   final Value<String> description;
   final Value<bool> isDone;
   final Value<String> name;
-  final Value<int> goal;
+  final Value<int> sync;
+  final Value<String?> goalUuid;
   final Value<int> rowid;
   const TaskTableCompanion({
     this.uuid = const Value.absent(),
@@ -671,7 +730,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     this.description = const Value.absent(),
     this.isDone = const Value.absent(),
     this.name = const Value.absent(),
-    this.goal = const Value.absent(),
+    this.sync = const Value.absent(),
+    this.goalUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TaskTableCompanion.insert({
@@ -684,7 +744,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     required String description,
     required bool isDone,
     required String name,
-    required int goal,
+    this.sync = const Value.absent(),
+    this.goalUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : uuid = Value(uuid),
         id = Value(id),
@@ -694,8 +755,7 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
         endTaskDate = Value(endTaskDate),
         description = Value(description),
         isDone = Value(isDone),
-        name = Value(name),
-        goal = Value(goal);
+        name = Value(name);
   static Insertable<TaskTableData> custom({
     Expression<String>? uuid,
     Expression<int>? id,
@@ -706,7 +766,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     Expression<String>? description,
     Expression<bool>? isDone,
     Expression<String>? name,
-    Expression<int>? goal,
+    Expression<int>? sync,
+    Expression<String>? goalUuid,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -719,7 +780,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       if (description != null) 'DESCRIPTION': description,
       if (isDone != null) 'DONE': isDone,
       if (name != null) 'NAME': name,
-      if (goal != null) 'ID_GOAL': goal,
+      if (sync != null) 'SINCRONIZADO': sync,
+      if (goalUuid != null) 'GOAL_UUID': goalUuid,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -734,7 +796,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       Value<String>? description,
       Value<bool>? isDone,
       Value<String>? name,
-      Value<int>? goal,
+      Value<int>? sync,
+      Value<String?>? goalUuid,
       Value<int>? rowid}) {
     return TaskTableCompanion(
       uuid: uuid ?? this.uuid,
@@ -746,7 +809,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       description: description ?? this.description,
       isDone: isDone ?? this.isDone,
       name: name ?? this.name,
-      goal: goal ?? this.goal,
+      sync: sync ?? this.sync,
+      goalUuid: goalUuid ?? this.goalUuid,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -781,8 +845,11 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     if (name.present) {
       map['NAME'] = Variable<String>(name.value);
     }
-    if (goal.present) {
-      map['ID_GOAL'] = Variable<int>(goal.value);
+    if (sync.present) {
+      map['SINCRONIZADO'] = Variable<int>(sync.value);
+    }
+    if (goalUuid.present) {
+      map['GOAL_UUID'] = Variable<String>(goalUuid.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -802,7 +869,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
           ..write('description: $description, ')
           ..write('isDone: $isDone, ')
           ..write('name: $name, ')
-          ..write('goal: $goal, ')
+          ..write('sync: $sync, ')
+          ..write('goalUuid: $goalUuid, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
