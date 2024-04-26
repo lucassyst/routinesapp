@@ -97,6 +97,7 @@ class TaskController extends Store<TaskState> {
     final data = await taskService.save(task);
     if (data) {
       resetFields();
+      loadTasks();
       showSnackBar('salvou');
       state.isLoading = false;
       Navigation.pop();
@@ -110,6 +111,7 @@ class TaskController extends Store<TaskState> {
   void isDone(Task task) async {
     task.isDone = true;
     task.isSync = false;
+    task.endTaskDate = DateTime.now();
     final data = await taskService.save(task);
     if (data) {
       showSnackBar('salvou');
@@ -135,6 +137,17 @@ class TaskController extends Store<TaskState> {
     dateController = TextEditingController(text: '');
     nameController = TextEditingController(text: '');
     Navigation.pushNamed('/task', arguments: state.task);
+  }
+
+  Color getColor(Task task) {
+    int minutes = task.beginTaskDate.add(Duration(minutes: task.time)).difference(DateTime.now()).inMinutes;
+    if (minutes < 0) {
+      return Colors.red;
+    }
+    if (minutes <= task.time) {
+      return Colors.yellow;
+    }
+    return Colors.green;
   }
 
   void resetFields() {

@@ -17,7 +17,7 @@ class HomeState {
   HomeState({
     this.tasks = const [],
     this.index = 2,
-    this.title = 'Smart Routines',
+    this.title = 'Olá Lucas',
   });
 }
 

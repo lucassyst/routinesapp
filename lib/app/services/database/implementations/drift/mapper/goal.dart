@@ -1,6 +1,3 @@
-
-
-
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/services/database/implementations/drift/database.dart';
 
@@ -11,7 +8,9 @@ class GoalDBMapper {
       id: map['GOAL.ID'],
       name: map['GOAL.NAME'],
       description: map['GOAL.DESCRIPTION'],
-      deadline: DateTime.parse(map['GOAL.DEADLINE']),
+      deadline: map['GOAL.DEADLINE'] != null
+          ? DateTime.parse(map['GOAL.DEADLINE'])
+          : null,
     );
   }
 
@@ -21,7 +20,7 @@ class GoalDBMapper {
       id: entity.id ?? 0,
       name: entity.name,
       description: entity.description ?? '',
-      deadline: entity.deadline.toIso8601String(),
+      deadline: entity.deadline?.toIso8601String() ?? '',
       sync: entity.isSync ? 1 : 0,
     );
   }
@@ -32,7 +31,9 @@ class GoalDBMapper {
       id: data['GOAL.ID'],
       name: data['GOAL.NAME'],
       description: data['GOAL.DESCRIPTION'],
-      deadline: DateTime.parse(data['GOAL.DEADLINE']),
+      deadline: data['GOAL.DEADLINE'] != null
+          ? DateTime.parse(data['GOAL.DEADLINE'])
+          : null,
       isSync: data['GOAL.SYNC'] == 1,
     );
   }
@@ -43,7 +44,7 @@ class GoalDBMapper {
       id: data.id,
       name: data.name,
       description: data.description,
-      deadline: DateTime.parse(data.deadline),
+      deadline: data.deadline != '' ? DateTime.parse(data.deadline) : null,
       isSync: data.sync == 1,
     );
   }

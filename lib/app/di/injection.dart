@@ -1,4 +1,3 @@
-
 import 'package:routines_app/app/di/service_locator.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/services/records_to_upload/i_records_to_upload.dart';
@@ -42,8 +41,9 @@ class Injection {
           taskService: ServiceLocator().get<ITaskService>(),
           goalService: ServiceLocator().get<IGoalService>(),
         ));
-    ServiceLocator().registerLazySingleton<GoalController>(() =>
-        GoalController(goalService: ServiceLocator().get<IGoalService>()));
+    ServiceLocator().registerLazySingleton<GoalController>(() => GoalController(
+        goalService: ServiceLocator().get<IGoalService>(),
+        taskService: ServiceLocator().get<ITaskService>()));
     ServiceLocator()
         .registerLazySingleton<GraphController>(() => GraphController(
               taskService: ServiceLocator().get<ITaskService>(),

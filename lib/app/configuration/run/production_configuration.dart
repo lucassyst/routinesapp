@@ -5,6 +5,6 @@ class ProductionConfiguration extends AppConfig {
       : super(
           type: AppType.production,
           values:
-              AppValues(apiUrl: 'http://localhost:8080/routinesapi'), //62778
+              AppValues(apiUrl: 'http://192.168.2.149:8080/routinesapi'), //62778
         );
 }

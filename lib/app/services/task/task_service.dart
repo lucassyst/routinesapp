@@ -80,6 +80,16 @@ class TaskService implements ITaskService {
     }
   }
 
+  Future<List<Task>> findAllByGoalUuid(String goalUuid) async {
+    try {
+      final result = await databaseProvider.getDAO<TaskDAO>().findAllByGoalUuid(goalUuid);
+      return result;
+    } catch(e) {
+      log("error:" + e.toString());
+      return [];
+    }
+  }
+
   @override
   Future<bool> deleteAllLocal() async {
     try {

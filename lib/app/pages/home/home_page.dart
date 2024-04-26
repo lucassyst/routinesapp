@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/widgets/scaffold/scaffold_widget.dart';
-import 'package:routines_app/app/pages/goal/goal_page.dart';
+import 'package:routines_app/app/pages/goal/goal_list_page.dart';
 import 'package:routines_app/app/pages/graph/graph_page.dart';
 import 'package:routines_app/app/pages/home/controller/home_controller.dart';
 import 'package:routines_app/app/pages/task/task_list_page.dart';
@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
                 },
                 children: [
                   TaskListPage(controller: controller.taskController),
-                  GoalPage(controller: controller.goalController),
+                  GoalListPage(controller: controller.goalController),
                   GraphPage(controller: controller.graphController),
                 ],
               ),

@@ -73,6 +73,17 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
     ).toList();
   }
 
+  Future<List<Task>> findAllByGoalUuid(String goalUuid) async {
+    final query = select(taskTable).join([
+      leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+    ])
+      ..where(taskTable.goalUuid.equals(goalUuid));
+    final result = await query.get();
+    return result.map((e) =>
+        TaskDBMapper.fromJoinMap(e.rawData.data)
+    ).toList();
+  }
+
   @override
   Future<Task> save(Task entity) async {
     await into(taskTable).insert(

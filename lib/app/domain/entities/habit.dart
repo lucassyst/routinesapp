@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import 'package:routines_app/app/domain/enum/frequency_enum.dart';
+import 'package:routines_app/app/domain/utils/uuid.dart';
+
+class Habit {
+  final String uuid;
+  int? id;
+  DateTime beginDate;
+  String description;
+  String name;
+  int hour;
+  bool isSync;
+  FrequencyEnum frequency;
+  String cue;
+  String action;
+  String reward;
+  int sequence;
+
+  Habit({
+    this.id,
+    required this.beginDate,
+    required this.description,
+    required this.name,
+    required this.hour,
+    required this.frequency,
+    required this.cue,
+    required this.action,
+    required this.reward,
+    required this.sequence,
+    uuid,
+    this.isSync = false,
+  }) : uuid = uuid ?? UuidUtils.generate();
+
+  Habit.zero()
+      : id = 0,
+        beginDate = DateTime.now(),
+        description = '',
+        name = '',
+        hour = 0,
+        frequency = FrequencyEnum.daily,
+        cue = '',
+        action = '',
+        reward = '',
+        sequence = 0,
+        isSync = false,
+        uuid = UuidUtils.generate();
+
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'beginDate': beginDate.millisecondsSinceEpoch,
+      'description': description,
+      'name': name,
+      'hour': hour,
+      'frequency': frequency.index,
+      'cue': cue,
+      'action': action,
+      'reward': reward,
+      'sequence': sequence,
+      'isSync': isSync,
+    };
+  }
+
+  factory Habit.fromMap(Map<String, dynamic> map) {
+    return Habit(
+      id: map['id'],
+      beginDate: DateTime.fromMillisecondsSinceEpoch(map['beginDate']),
+      description: map['description'],
+      name: map['name'],
+      hour: map['hour'],
+      frequency: FrequencyEnum.values[map['frequency']],
+      cue: map['cue'],
+      action: map['action'],
+      reward: map['reward'],
+      sequence: map['sequence'],
+      isSync: map['isSync'],
+    );
+  }
+
+  String toJson() => json.encode(toMap());
+
+  String toGraph() =>
+      '{id: $id, beginDate: "$beginDate", description: "$description", name: "$name, hour: $hour, frequency: $frequency, cue: $cue, action: $action, reward: $reward, sequence: $sequence, isSync: $isSync"}';
+
+  factory Habit.fromJson(String source) => Habit.fromMap(json.decode(source));
+}

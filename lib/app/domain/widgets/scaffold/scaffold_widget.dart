@@ -99,25 +99,27 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: widget.withDrawer ? DrawerWidget(
-        username: user?.name ?? '',
-        email: user?.email ?? '',
-        actions: [
-          ListTile(
-            leading: const Icon(Icons.exit_to_app),
-            title: Text(
-              'labels.exit'.tr(),
-            ),
-            onTap: () {
-              if (syncCount > 0) {
-                showRecordsExistToSyncModal();
-              } else {
-                showConfirmExitModal();
-              }
-            },
-          ),
-        ],
-      ) : null,
+      drawer: widget.withDrawer
+          ? DrawerWidget(
+              username: user?.name ?? '',
+              email: user?.email ?? '',
+              actions: [
+                ListTile(
+                  leading: const Icon(Icons.exit_to_app),
+                  title: Text(
+                    'labels.exit'.tr(),
+                  ),
+                  onTap: () {
+                    if (syncCount > 0) {
+                      showRecordsExistToSyncModal();
+                    } else {
+                      showConfirmExitModal();
+                    }
+                  },
+                ),
+              ],
+            )
+          : null,
       appBar: AppBar(
         title: widget.title.isNotEmpty
             ? Text(
@@ -154,13 +156,9 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
           onTap: () {
             Scaffold.of(context).openDrawer();
           },
-          child: Container(
-            margin: const EdgeInsets.only(
-              left: 16.0,
-            ),
-            child: Image.asset(
-              AppAssets.images['logo']!,
-            ),
+          child: Image.asset(
+            AppAssets.images['sr']!,
+
           ),
         ),
       );
@@ -357,5 +355,4 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
       ),
     );
   }
-
 }

@@ -161,7 +161,7 @@ class _TaskListPageState extends State<TaskListPage>
                 Container(
                   width: 20,
                   height: 100,
-                  color: Colors.green,
+                  color: controller.getColor(task),
                 ),
                 Expanded(
                   child: Row(

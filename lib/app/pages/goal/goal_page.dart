@@ -1,36 +1,43 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_triple/flutter_triple.dart';
 import 'package:intl/intl.dart';
+import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
+import 'package:flutter/material.dart' hide Badge;
 
 class GoalPage extends StatefulWidget {
   final GoalController controller;
+  final Goal goal;
 
-  const GoalPage({super.key, required this.controller});
+  GoalPage({super.key, required this.controller, required this.goal});
 
   @override
   State<GoalPage> createState() => _GoalPageState();
 }
 
-class _GoalPageState extends State<GoalPage> {
+class _GoalPageState extends State<GoalPage> with TickerProviderStateMixin {
   GoalController get controller => widget.controller;
 
   @override
   void initState() {
-    controller.init(showSnackBar);
     super.initState();
+    controller.init(showSnackBar, widget.goal,
+        TabController(length: 2, vsync: this, initialIndex: 0));
   }
-
-  GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Nova Meta'),
+        centerTitle: true,
+      ),
+      body: Column(
         children: [
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 50),
               child: Form(
-                key: formKey,
+                key: controller.formKey,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -96,28 +103,30 @@ class _GoalPageState extends State<GoalPage> {
                                   DateFormat('dd/MM/yyyy HH:mm:ss');
                               if (date != null) {
                                 String formattedDate = formatter.format(date);
-                                controller.deadlineController.text = formattedDate;
+                                controller.deadlineController.text =
+                                    formattedDate;
                               }
                             },
                           )
                         ],
                       ),
                     ),
-                    ValueListenableBuilder(
-                      valueListenable: controller,
-                      builder: (context, state, child) {
+                    TripleBuilder<GoalController, GoalState>(
+                      store: controller,
+                      builder: (context, triple) {
                         return Row(
                           children: [
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: state.isLoading
+                                onPressed: controller.isLoading
                                     ? null
                                     : () {
-                                        if (formKey.currentState!.validate()) {
-                                          controller.saveGoal();
+                                        if (controller.formKey.currentState!
+                                            .validate()) {
+                                          controller.saveGoal(widget.goal);
                                         }
                                       },
-                                child: state.isLoading
+                                child: controller.isLoading
                                     ? const SizedBox(
                                         height: 20,
                                         width: 20,
@@ -135,7 +144,8 @@ class _GoalPageState extends State<GoalPage> {
             ),
           )
         ],
-      );
+      ),
+    );
   }
 
   void showSnackBar(String message) {

@@ -11,6 +11,7 @@ abstract class ITaskService {
   Future<List<Task>> findAllDeSync();
   Future<List<Task>> findAllDone();
   Future<List<Task>> findAllNotDone();
+  Future<List<Task>> findAllByGoalUuid(String goalUuid);
   Future<ReturnData> syncDataFromOnlineToOffline();
   Future<bool> deleteAllLocal();
   Future<ReturnData> sync(List<Task> tasks);

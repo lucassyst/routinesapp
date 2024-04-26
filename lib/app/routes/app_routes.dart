@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/di/service_locator.dart';
+import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/goal/goal_page.dart';
@@ -35,8 +36,13 @@ class AppRoutes {
         task: task,
       );
     },
-    '/goal': (context) =>
-        GoalPage(controller: ServiceLocator().get<GoalController>()),
+    '/goal': (context) {
+      final Goal goal = ModalRoute.of(context)!.settings.arguments as Goal;
+      return GoalPage(
+        controller: ServiceLocator().get<GoalController>(),
+        goal: goal,
+      );
+    },
     '/sync': (context) =>
         SyncPage(controller: ServiceLocator().get<SyncController>()),
   };
