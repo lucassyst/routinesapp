@@ -62,10 +62,10 @@ class Task {
     return Task(
       id: map['id'],
       time: map['time'],
-      creationDate: DateTime.fromMillisecondsSinceEpoch(map['creationDate']),
-      beginTaskDate: DateTime.fromMillisecondsSinceEpoch(map['beginTaskDate']),
+      creationDate: DateTime.parse(map['creationDate']),
+      beginTaskDate: DateTime.parse(map['beginTaskDate']),
       endTaskDate: map['endTaskDate'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(map['endTaskDate'])
+          ? DateTime.parse(map['endTaskDate'])
           : null,
       description: map['description'],
       name: map['name'],
@@ -79,7 +79,7 @@ class Task {
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, time: $time, creationDate: "${creationDate.toIso8601String()}", beginTaskDate: "${beginTaskDate.toIso8601String()}", endTaskDate: $endTaskDate, description: "$description", name: "$name", isDone: $isDone , goal: ${goal?.toGraph()}, uuid: "$uuid", isSync: $isSync}}';
+      '{id: $id, time: $time, creationDate: "${creationDate.toIso8601String()}", beginTaskDate: "${beginTaskDate.toIso8601String()}", endTaskDate: "$endTaskDate", description: "$description", name: "$name", isDone: $isDone , goal: ${goal?.toGraph()}, uuid: "$uuid", isSync: $isSync}';
 
   factory Task.fromJson(String source) => Task.fromMap(json.decode(source));
 }

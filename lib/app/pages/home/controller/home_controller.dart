@@ -3,6 +3,8 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/graph/controller/graph_controller.dart';
+import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
+import 'package:routines_app/app/pages/routine/controller/routine_controller.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
@@ -29,7 +31,9 @@ class HomeController extends Store<HomeState> {
   final pageController = PageController(initialPage: 2);
   final TaskController taskController;
   final GoalController goalController;
+  final HabitController habitController;
   final GraphController graphController;
+  final RoutineController routineController;
 
   HomeController({
     //required this.localStorage,
@@ -37,7 +41,9 @@ class HomeController extends Store<HomeState> {
     required this.taskService,
     required this.taskController,
     required this.goalController,
+    required this.habitController,
     required this.graphController,
+    required this.routineController,
     required this.recordsToUploadService,
   }) : super(HomeState());
 

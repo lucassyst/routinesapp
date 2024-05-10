@@ -24,7 +24,6 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
         .toList();
   }
 
-  @override
   Future<Goal?> findById(int id) async {
     final data = await (select(goalTable)
       ..where((tbl) => tbl.id.equals(id)))
@@ -34,7 +33,6 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
         : null;
   }
 
-  @override
   Future<Goal?> findByUuid(String uuid) async {
     final result = await (select(goalTable)
       ..where((tbl) => tbl.uuid.equals(uuid)))
@@ -44,7 +42,6 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
         : null;
   }
 
-  @override
   Future<List<Goal>> findAllDeSync() async {
     final result = await (select(goalTable)
       ..where((tbl) => tbl.sync.equals(0)))
@@ -54,19 +51,17 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
 
   @override
   Future<Goal> save(Goal entity) async {
-    final result = await into(goalTable).insert(
+    await into(goalTable).insert(
       GoalDBMapper.toData(entity),
       mode: InsertMode.insertOrReplace,
     );
     return entity;
   }
 
-  @override
   Future<void> deleteAll() async {
     await delete(goalTable).go();
   }
 
-  @override
   Future<void> markAsSynced(Goal entity) async {
     await (update(goalTable)
       ..where((tbl) => tbl.uuid.equals(entity.uuid)))

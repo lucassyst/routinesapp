@@ -24,7 +24,7 @@ class TaskTable extends Table {
   TextColumn get name => text().named('NAME')();
 
   IntColumn get sync =>
-      integer().named('SINCRONIZADO').withDefault(const Constant(0))();
+      integer().named('SYNCHRONIZED').withDefault(const Constant(0))();
 
   TextColumn get goalUuid =>
       text().named('GOAL_UUID').references(GoalTable, #uuid).nullable()();

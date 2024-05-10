@@ -3,13 +3,11 @@ import 'dart:io';
 import 'package:badges/badges.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart' hide Badge;
-import 'package:flutter_modular/flutter_modular.dart';
 import 'package:routines_app/app/domain/entities/User.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/utils/app_assets.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
-import 'package:routines_app/app/services/local_storage/i_local_storage_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/widgets/drawer/drawer_widget.dart';
 
@@ -65,7 +63,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
       'k_scaffold_sync_availability_${UuidUtils.generateFourCharacterString()}';
 
   void updateSync(SyncValue value) {
-    syncCount = value.tasks + value.goals;
+    syncCount = value.tasks + value.goals + value.habits;
     setState(() {});
   }
 
@@ -73,7 +71,8 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
   void initState() {
     super.initState();
     syncCount = syncAvailabilityObservable.value.tasks +
-        syncAvailabilityObservable.value.goals;
+        syncAvailabilityObservable.value.goals +
+        syncAvailabilityObservable.value.habits;
     syncAvailabilityObservable.subscribe(SyncParamObservable(
       uuid: syncAvailabilityCallbackKey,
       callback: updateSync,
@@ -158,7 +157,6 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
           },
           child: Image.asset(
             AppAssets.images['sr']!,
-
           ),
         ),
       );

@@ -41,7 +41,7 @@ class $GoalTableTable extends GoalTable
   static const VerificationMeta _syncMeta = const VerificationMeta('sync');
   @override
   late final GeneratedColumn<int> sync = GeneratedColumn<int>(
-      'SINCRONIZADO', aliasedName, false,
+      'SYNCHRONIZED', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
@@ -88,9 +88,9 @@ class $GoalTableTable extends GoalTable
     } else if (isInserting) {
       context.missing(_deadlineMeta);
     }
-    if (data.containsKey('SINCRONIZADO')) {
+    if (data.containsKey('SYNCHRONIZED')) {
       context.handle(_syncMeta,
-          sync.isAcceptableOrUnknown(data['SINCRONIZADO']!, _syncMeta));
+          sync.isAcceptableOrUnknown(data['SYNCHRONIZED']!, _syncMeta));
     }
     return context;
   }
@@ -112,7 +112,7 @@ class $GoalTableTable extends GoalTable
       deadline: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}DEADLINE'])!,
       sync: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}SINCRONIZADO'])!,
+          .read(DriftSqlType.int, data['${effectivePrefix}SYNCHRONIZED'])!,
     );
   }
 
@@ -144,7 +144,7 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
     map['NAME'] = Variable<String>(name);
     map['DESCRIPTION'] = Variable<String>(description);
     map['DEADLINE'] = Variable<String>(deadline);
-    map['SINCRONIZADO'] = Variable<int>(sync);
+    map['SYNCHRONIZED'] = Variable<int>(sync);
     return map;
   }
 
@@ -271,7 +271,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       if (name != null) 'NAME': name,
       if (description != null) 'DESCRIPTION': description,
       if (deadline != null) 'DEADLINE': deadline,
-      if (sync != null) 'SINCRONIZADO': sync,
+      if (sync != null) 'SYNCHRONIZED': sync,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -314,7 +314,7 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       map['DEADLINE'] = Variable<String>(deadline.value);
     }
     if (sync.present) {
-      map['SINCRONIZADO'] = Variable<int>(sync.value);
+      map['SYNCHRONIZED'] = Variable<int>(sync.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -403,7 +403,7 @@ class $TaskTableTable extends TaskTable
   static const VerificationMeta _syncMeta = const VerificationMeta('sync');
   @override
   late final GeneratedColumn<int> sync = GeneratedColumn<int>(
-      'SINCRONIZADO', aliasedName, false,
+      'SYNCHRONIZED', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
@@ -500,9 +500,9 @@ class $TaskTableTable extends TaskTable
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
-    if (data.containsKey('SINCRONIZADO')) {
+    if (data.containsKey('SYNCHRONIZED')) {
       context.handle(_syncMeta,
-          sync.isAcceptableOrUnknown(data['SINCRONIZADO']!, _syncMeta));
+          sync.isAcceptableOrUnknown(data['SYNCHRONIZED']!, _syncMeta));
     }
     if (data.containsKey('GOAL_UUID')) {
       context.handle(_goalUuidMeta,
@@ -536,7 +536,7 @@ class $TaskTableTable extends TaskTable
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}NAME'])!,
       sync: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}SINCRONIZADO'])!,
+          .read(DriftSqlType.int, data['${effectivePrefix}SYNCHRONIZED'])!,
       goalUuid: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}GOAL_UUID']),
     );
@@ -584,7 +584,7 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     map['DESCRIPTION'] = Variable<String>(description);
     map['DONE'] = Variable<bool>(isDone);
     map['NAME'] = Variable<String>(name);
-    map['SINCRONIZADO'] = Variable<int>(sync);
+    map['SYNCHRONIZED'] = Variable<int>(sync);
     if (!nullToAbsent || goalUuid != null) {
       map['GOAL_UUID'] = Variable<String>(goalUuid);
     }
@@ -780,7 +780,7 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       if (description != null) 'DESCRIPTION': description,
       if (isDone != null) 'DONE': isDone,
       if (name != null) 'NAME': name,
-      if (sync != null) 'SINCRONIZADO': sync,
+      if (sync != null) 'SYNCHRONIZED': sync,
       if (goalUuid != null) 'GOAL_UUID': goalUuid,
       if (rowid != null) 'rowid': rowid,
     });
@@ -846,7 +846,7 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       map['NAME'] = Variable<String>(name.value);
     }
     if (sync.present) {
-      map['SINCRONIZADO'] = Variable<int>(sync.value);
+      map['SYNCHRONIZED'] = Variable<int>(sync.value);
     }
     if (goalUuid.present) {
       map['GOAL_UUID'] = Variable<String>(goalUuid.value);
@@ -877,15 +877,583 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
   }
 }
 
+class $HabitTableTable extends HabitTable
+    with TableInfo<$HabitTableTable, HabitTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uuidMeta = const VerificationMeta('uuid');
+  @override
+  late final GeneratedColumn<String> uuid = GeneratedColumn<String>(
+      'UUID', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'ID', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'NAME', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'DESCRIPTION', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _hourMeta = const VerificationMeta('hour');
+  @override
+  late final GeneratedColumn<String> hour = GeneratedColumn<String>(
+      'HOUR', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _frequencyMeta =
+      const VerificationMeta('frequency');
+  @override
+  late final GeneratedColumnWithTypeConverter<FrequencyEnum, int> frequency =
+      GeneratedColumn<int>('FREQUENCY', aliasedName, false,
+              type: DriftSqlType.int, requiredDuringInsert: true)
+          .withConverter<FrequencyEnum>($HabitTableTable.$converterfrequency);
+  static const VerificationMeta _beginDateMeta =
+      const VerificationMeta('beginDate');
+  @override
+  late final GeneratedColumn<String> beginDate = GeneratedColumn<String>(
+      'BEGIN_DATE', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _cueMeta = const VerificationMeta('cue');
+  @override
+  late final GeneratedColumn<String> cue = GeneratedColumn<String>(
+      'CUE', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+      'ACTION', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _rewardMeta = const VerificationMeta('reward');
+  @override
+  late final GeneratedColumn<String> reward = GeneratedColumn<String>(
+      'REWARD', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sequenceMeta =
+      const VerificationMeta('sequence');
+  @override
+  late final GeneratedColumn<int> sequence = GeneratedColumn<int>(
+      'SEQUENCE', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _syncMeta = const VerificationMeta('sync');
+  @override
+  late final GeneratedColumn<int> sync = GeneratedColumn<int>(
+      'SYNCHRONIZED', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        uuid,
+        id,
+        name,
+        description,
+        hour,
+        frequency,
+        beginDate,
+        cue,
+        action,
+        reward,
+        sequence,
+        sync
+      ];
+  @override
+  String get aliasedName => _alias ?? 'HABIT';
+  @override
+  String get actualTableName => 'HABIT';
+  @override
+  VerificationContext validateIntegrity(Insertable<HabitTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('UUID')) {
+      context.handle(
+          _uuidMeta, uuid.isAcceptableOrUnknown(data['UUID']!, _uuidMeta));
+    } else if (isInserting) {
+      context.missing(_uuidMeta);
+    }
+    if (data.containsKey('ID')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['ID']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('NAME')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['NAME']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('DESCRIPTION')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['DESCRIPTION']!, _descriptionMeta));
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('HOUR')) {
+      context.handle(
+          _hourMeta, hour.isAcceptableOrUnknown(data['HOUR']!, _hourMeta));
+    } else if (isInserting) {
+      context.missing(_hourMeta);
+    }
+    context.handle(_frequencyMeta, const VerificationResult.success());
+    if (data.containsKey('BEGIN_DATE')) {
+      context.handle(_beginDateMeta,
+          beginDate.isAcceptableOrUnknown(data['BEGIN_DATE']!, _beginDateMeta));
+    } else if (isInserting) {
+      context.missing(_beginDateMeta);
+    }
+    if (data.containsKey('CUE')) {
+      context.handle(
+          _cueMeta, cue.isAcceptableOrUnknown(data['CUE']!, _cueMeta));
+    } else if (isInserting) {
+      context.missing(_cueMeta);
+    }
+    if (data.containsKey('ACTION')) {
+      context.handle(_actionMeta,
+          action.isAcceptableOrUnknown(data['ACTION']!, _actionMeta));
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('REWARD')) {
+      context.handle(_rewardMeta,
+          reward.isAcceptableOrUnknown(data['REWARD']!, _rewardMeta));
+    } else if (isInserting) {
+      context.missing(_rewardMeta);
+    }
+    if (data.containsKey('SEQUENCE')) {
+      context.handle(_sequenceMeta,
+          sequence.isAcceptableOrUnknown(data['SEQUENCE']!, _sequenceMeta));
+    } else if (isInserting) {
+      context.missing(_sequenceMeta);
+    }
+    if (data.containsKey('SYNCHRONIZED')) {
+      context.handle(_syncMeta,
+          sync.isAcceptableOrUnknown(data['SYNCHRONIZED']!, _syncMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  HabitTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HabitTableData(
+      uuid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}UUID'])!,
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}ID'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}NAME'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}DESCRIPTION'])!,
+      hour: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}HOUR'])!,
+      frequency: $HabitTableTable.$converterfrequency.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}FREQUENCY'])!),
+      beginDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}BEGIN_DATE'])!,
+      cue: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}CUE'])!,
+      action: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ACTION'])!,
+      reward: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}REWARD'])!,
+      sequence: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}SEQUENCE'])!,
+      sync: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}SYNCHRONIZED'])!,
+    );
+  }
+
+  @override
+  $HabitTableTable createAlias(String alias) {
+    return $HabitTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<FrequencyEnum, int, int> $converterfrequency =
+      const EnumIndexConverter<FrequencyEnum>(FrequencyEnum.values);
+}
+
+class HabitTableData extends DataClass implements Insertable<HabitTableData> {
+  final String uuid;
+  final int id;
+  final String name;
+  final String description;
+  final String hour;
+  final FrequencyEnum frequency;
+  final String beginDate;
+  final String cue;
+  final String action;
+  final String reward;
+  final int sequence;
+  final int sync;
+  const HabitTableData(
+      {required this.uuid,
+      required this.id,
+      required this.name,
+      required this.description,
+      required this.hour,
+      required this.frequency,
+      required this.beginDate,
+      required this.cue,
+      required this.action,
+      required this.reward,
+      required this.sequence,
+      required this.sync});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['UUID'] = Variable<String>(uuid);
+    map['ID'] = Variable<int>(id);
+    map['NAME'] = Variable<String>(name);
+    map['DESCRIPTION'] = Variable<String>(description);
+    map['HOUR'] = Variable<String>(hour);
+    {
+      final converter = $HabitTableTable.$converterfrequency;
+      map['FREQUENCY'] = Variable<int>(converter.toSql(frequency));
+    }
+    map['BEGIN_DATE'] = Variable<String>(beginDate);
+    map['CUE'] = Variable<String>(cue);
+    map['ACTION'] = Variable<String>(action);
+    map['REWARD'] = Variable<String>(reward);
+    map['SEQUENCE'] = Variable<int>(sequence);
+    map['SYNCHRONIZED'] = Variable<int>(sync);
+    return map;
+  }
+
+  HabitTableCompanion toCompanion(bool nullToAbsent) {
+    return HabitTableCompanion(
+      uuid: Value(uuid),
+      id: Value(id),
+      name: Value(name),
+      description: Value(description),
+      hour: Value(hour),
+      frequency: Value(frequency),
+      beginDate: Value(beginDate),
+      cue: Value(cue),
+      action: Value(action),
+      reward: Value(reward),
+      sequence: Value(sequence),
+      sync: Value(sync),
+    );
+  }
+
+  factory HabitTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HabitTableData(
+      uuid: serializer.fromJson<String>(json['uuid']),
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      hour: serializer.fromJson<String>(json['hour']),
+      frequency: $HabitTableTable.$converterfrequency
+          .fromJson(serializer.fromJson<int>(json['frequency'])),
+      beginDate: serializer.fromJson<String>(json['beginDate']),
+      cue: serializer.fromJson<String>(json['cue']),
+      action: serializer.fromJson<String>(json['action']),
+      reward: serializer.fromJson<String>(json['reward']),
+      sequence: serializer.fromJson<int>(json['sequence']),
+      sync: serializer.fromJson<int>(json['sync']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uuid': serializer.toJson<String>(uuid),
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'hour': serializer.toJson<String>(hour),
+      'frequency': serializer
+          .toJson<int>($HabitTableTable.$converterfrequency.toJson(frequency)),
+      'beginDate': serializer.toJson<String>(beginDate),
+      'cue': serializer.toJson<String>(cue),
+      'action': serializer.toJson<String>(action),
+      'reward': serializer.toJson<String>(reward),
+      'sequence': serializer.toJson<int>(sequence),
+      'sync': serializer.toJson<int>(sync),
+    };
+  }
+
+  HabitTableData copyWith(
+          {String? uuid,
+          int? id,
+          String? name,
+          String? description,
+          String? hour,
+          FrequencyEnum? frequency,
+          String? beginDate,
+          String? cue,
+          String? action,
+          String? reward,
+          int? sequence,
+          int? sync}) =>
+      HabitTableData(
+        uuid: uuid ?? this.uuid,
+        id: id ?? this.id,
+        name: name ?? this.name,
+        description: description ?? this.description,
+        hour: hour ?? this.hour,
+        frequency: frequency ?? this.frequency,
+        beginDate: beginDate ?? this.beginDate,
+        cue: cue ?? this.cue,
+        action: action ?? this.action,
+        reward: reward ?? this.reward,
+        sequence: sequence ?? this.sequence,
+        sync: sync ?? this.sync,
+      );
+  @override
+  String toString() {
+    return (StringBuffer('HabitTableData(')
+          ..write('uuid: $uuid, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('hour: $hour, ')
+          ..write('frequency: $frequency, ')
+          ..write('beginDate: $beginDate, ')
+          ..write('cue: $cue, ')
+          ..write('action: $action, ')
+          ..write('reward: $reward, ')
+          ..write('sequence: $sequence, ')
+          ..write('sync: $sync')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uuid, id, name, description, hour, frequency,
+      beginDate, cue, action, reward, sequence, sync);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HabitTableData &&
+          other.uuid == this.uuid &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.hour == this.hour &&
+          other.frequency == this.frequency &&
+          other.beginDate == this.beginDate &&
+          other.cue == this.cue &&
+          other.action == this.action &&
+          other.reward == this.reward &&
+          other.sequence == this.sequence &&
+          other.sync == this.sync);
+}
+
+class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
+  final Value<String> uuid;
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<String> hour;
+  final Value<FrequencyEnum> frequency;
+  final Value<String> beginDate;
+  final Value<String> cue;
+  final Value<String> action;
+  final Value<String> reward;
+  final Value<int> sequence;
+  final Value<int> sync;
+  final Value<int> rowid;
+  const HabitTableCompanion({
+    this.uuid = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.hour = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.beginDate = const Value.absent(),
+    this.cue = const Value.absent(),
+    this.action = const Value.absent(),
+    this.reward = const Value.absent(),
+    this.sequence = const Value.absent(),
+    this.sync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HabitTableCompanion.insert({
+    required String uuid,
+    required int id,
+    required String name,
+    required String description,
+    required String hour,
+    required FrequencyEnum frequency,
+    required String beginDate,
+    required String cue,
+    required String action,
+    required String reward,
+    required int sequence,
+    this.sync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : uuid = Value(uuid),
+        id = Value(id),
+        name = Value(name),
+        description = Value(description),
+        hour = Value(hour),
+        frequency = Value(frequency),
+        beginDate = Value(beginDate),
+        cue = Value(cue),
+        action = Value(action),
+        reward = Value(reward),
+        sequence = Value(sequence);
+  static Insertable<HabitTableData> custom({
+    Expression<String>? uuid,
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? hour,
+    Expression<int>? frequency,
+    Expression<String>? beginDate,
+    Expression<String>? cue,
+    Expression<String>? action,
+    Expression<String>? reward,
+    Expression<int>? sequence,
+    Expression<int>? sync,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uuid != null) 'UUID': uuid,
+      if (id != null) 'ID': id,
+      if (name != null) 'NAME': name,
+      if (description != null) 'DESCRIPTION': description,
+      if (hour != null) 'HOUR': hour,
+      if (frequency != null) 'FREQUENCY': frequency,
+      if (beginDate != null) 'BEGIN_DATE': beginDate,
+      if (cue != null) 'CUE': cue,
+      if (action != null) 'ACTION': action,
+      if (reward != null) 'REWARD': reward,
+      if (sequence != null) 'SEQUENCE': sequence,
+      if (sync != null) 'SYNCHRONIZED': sync,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HabitTableCompanion copyWith(
+      {Value<String>? uuid,
+      Value<int>? id,
+      Value<String>? name,
+      Value<String>? description,
+      Value<String>? hour,
+      Value<FrequencyEnum>? frequency,
+      Value<String>? beginDate,
+      Value<String>? cue,
+      Value<String>? action,
+      Value<String>? reward,
+      Value<int>? sequence,
+      Value<int>? sync,
+      Value<int>? rowid}) {
+    return HabitTableCompanion(
+      uuid: uuid ?? this.uuid,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      hour: hour ?? this.hour,
+      frequency: frequency ?? this.frequency,
+      beginDate: beginDate ?? this.beginDate,
+      cue: cue ?? this.cue,
+      action: action ?? this.action,
+      reward: reward ?? this.reward,
+      sequence: sequence ?? this.sequence,
+      sync: sync ?? this.sync,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uuid.present) {
+      map['UUID'] = Variable<String>(uuid.value);
+    }
+    if (id.present) {
+      map['ID'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['NAME'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['DESCRIPTION'] = Variable<String>(description.value);
+    }
+    if (hour.present) {
+      map['HOUR'] = Variable<String>(hour.value);
+    }
+    if (frequency.present) {
+      final converter = $HabitTableTable.$converterfrequency;
+      map['FREQUENCY'] = Variable<int>(converter.toSql(frequency.value));
+    }
+    if (beginDate.present) {
+      map['BEGIN_DATE'] = Variable<String>(beginDate.value);
+    }
+    if (cue.present) {
+      map['CUE'] = Variable<String>(cue.value);
+    }
+    if (action.present) {
+      map['ACTION'] = Variable<String>(action.value);
+    }
+    if (reward.present) {
+      map['REWARD'] = Variable<String>(reward.value);
+    }
+    if (sequence.present) {
+      map['SEQUENCE'] = Variable<int>(sequence.value);
+    }
+    if (sync.present) {
+      map['SYNCHRONIZED'] = Variable<int>(sync.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitTableCompanion(')
+          ..write('uuid: $uuid, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('hour: $hour, ')
+          ..write('frequency: $frequency, ')
+          ..write('beginDate: $beginDate, ')
+          ..write('cue: $cue, ')
+          ..write('action: $action, ')
+          ..write('reward: $reward, ')
+          ..write('sequence: $sequence, ')
+          ..write('sync: $sync, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$DatabaseProvider extends GeneratedDatabase {
   _$DatabaseProvider(QueryExecutor e) : super(e);
   late final $GoalTableTable goalTable = $GoalTableTable(this);
   late final $TaskTableTable taskTable = $TaskTableTable(this);
+  late final $HabitTableTable habitTable = $HabitTableTable(this);
   late final TaskDAO taskDAO = TaskDAO(this as DatabaseProvider);
   late final GoalDAO goalDAO = GoalDAO(this as DatabaseProvider);
+  late final HabitDAO habitDAO = HabitDAO(this as DatabaseProvider);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [goalTable, taskTable];
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [goalTable, taskTable, habitTable];
 }

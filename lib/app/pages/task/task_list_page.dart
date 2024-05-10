@@ -108,60 +108,26 @@ class _TaskListPageState extends State<TaskListPage>
     );
   }
 
-  /*
-  @override
-  Widget build(BuildContext context) {
-    return ScopedBuilder<TaskController, TaskState>.transition(
-        store: controller,
-        onState: (context, state) {
-          return Scaffold(
-            appBar: AppBar(
-
-              bottom: PreferredSize(
-                preferredSize: _tabBar.preferredSize,
-                child: Material(
-                  color: Theme.of(context).colorScheme.primary,
-                  child: _tabBar,
-                ),
-              ),
-            ),
-            body: RefreshIndicator(
-              onRefresh: () async {
-                controller.loadByTab();
-              },
-              child: TabBarView(
-                controller: controller.tabController,
-                children: [
-                  currentTasks(state.currentTasks),
-                  currentTasks(state.endTasks),
-                ],
-              ),
-            ),
-            floatingActionButton: FloatingActionButton(
-              onPressed: () {
-                controller.addTask();
-              },
-              child: const Icon(Icons.add),
-            ),
-          );
-        });
-  }
-*/
   Widget listTasks(List<Task> tasks) {
     return ListView(
       children: tasks.map((task) {
         return GestureDetector(
           onTap: () {
-            controller.selectedTask(
-                task); // Chamada da função dentro de uma função anônima
+            controller.selectedTask(task);
           },
           child: Card(
             child: Row(
               children: [
                 Container(
+                  decoration: BoxDecoration(
+                    color: controller.getColor(task),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(10),
+                      bottomLeft: Radius.circular(10),
+                    ),
+                  ),
                   width: 20,
                   height: 100,
-                  color: controller.getColor(task),
                 ),
                 Expanded(
                   child: Row(
@@ -174,7 +140,8 @@ class _TaskListPageState extends State<TaskListPage>
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Text(task.name, style: const TextStyle(fontSize: 20)),
+                              child: Text(task.name,
+                                  style: const TextStyle(fontSize: 20)),
                             ),
                             Text(task.beginTaskDate.toString()),
                           ],
@@ -183,8 +150,18 @@ class _TaskListPageState extends State<TaskListPage>
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          IconButton(onPressed: () {}, icon: Icon(Icons.access_time_outlined), iconSize: 25, color: Colors.green),
-                          IconButton(onPressed: () {controller.isDone(task);}, icon: Icon(Icons.check_circle_outline), iconSize: 40, color: Colors.green),
+                          IconButton(
+                              onPressed: () {},
+                              icon: Icon(Icons.access_time_outlined),
+                              iconSize: 25,
+                              color: Colors.green),
+                          IconButton(
+                              onPressed: () {
+                                controller.isDone(task);
+                              },
+                              icon: Icon(Icons.check_circle_outline),
+                              iconSize: 40,
+                              color: Colors.green),
                         ],
                       )
                     ],

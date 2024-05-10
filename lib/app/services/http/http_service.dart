@@ -102,9 +102,10 @@ class HttpService extends IHttpService {
         "query": data,
         "variables": {},
       };
+      final token = await LocalStorageService.instance.getToken();
       final response = await http.post(uri, body: jsonEncode(requestBody), headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer ${await LocalStorageService.instance.getToken()}",
+        "Authorization": "Bearer $token",
       });
       if (response.statusCode == 500) {
         throw const HttpError('Erro interno no servidor', statusCode: 500);

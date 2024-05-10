@@ -3,7 +3,6 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/errors/network_error.dart';
 import 'package:routines_app/app/domain/errors/unauthenticated.dart';
 import 'package:routines_app/app/domain/localization/localization.dart';
-import 'package:routines_app/app/domain/widgets/elevated_button/elevated_button_widget.dart';
 import 'package:routines_app/app/domain/widgets/no_internet/no_internet_widget.dart';
 import 'package:routines_app/app/domain/widgets/unauthenticated/unauthenticated_widget.dart';
 import 'package:routines_app/app/pages/data/controller/data_controller.dart';

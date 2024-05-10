@@ -20,7 +20,7 @@ String taskSaveAll(List<String> data) {
 String taskSync(List<String> data) {
   return '''
     mutation {
-      sync(tasks: $data) {
+      syncTask(tasks: $data) {
         id
         name
         description

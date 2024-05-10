@@ -9,7 +9,7 @@ class Habit {
   DateTime beginDate;
   String description;
   String name;
-  int hour;
+  String hour;
   bool isSync;
   FrequencyEnum frequency;
   String cue;
@@ -37,7 +37,7 @@ class Habit {
         beginDate = DateTime.now(),
         description = '',
         name = '',
-        hour = 0,
+        hour = '',
         frequency = FrequencyEnum.daily,
         cue = '',
         action = '',
@@ -66,7 +66,7 @@ class Habit {
   factory Habit.fromMap(Map<String, dynamic> map) {
     return Habit(
       id: map['id'],
-      beginDate: DateTime.fromMillisecondsSinceEpoch(map['beginDate']),
+      beginDate: DateTime.parse(map['beginDate']),
       description: map['description'],
       name: map['name'],
       hour: map['hour'],
@@ -82,7 +82,7 @@ class Habit {
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, beginDate: "$beginDate", description: "$description", name: "$name, hour: $hour, frequency: $frequency, cue: $cue, action: $action, reward: $reward, sequence: $sequence, isSync: $isSync"}';
+      '{id: $id, beginDate: "${beginDate.toIso8601String()}", description: "$description", name: "$name", hour: "$hour", frequency: "${frequency.toString()}", cue: "$cue", action: "$action", reward: "$reward", sequence: $sequence, isSync: $isSync}';
 
   factory Habit.fromJson(String source) => Habit.fromMap(json.decode(source));
 }

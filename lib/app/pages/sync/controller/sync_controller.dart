@@ -1,10 +1,12 @@
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
+import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/domain/localization/localization.dart';
 import 'package:routines_app/app/services/connectivity/i_connectivity.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
+import 'package:routines_app/app/services/habit/i_habit_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 import 'package:routines_app/app/widgets/snackbar_manager/snackbar_manager_widget.dart';
@@ -15,11 +17,13 @@ class SyncState {
   String description = '';
   List<Task> tasks;
   List<Goal> goals;
+  List<Habit> habits;
   bool isSyncing;
 
   SyncState({
     this.tasks = const [],
     this.goals = const [],
+    this.habits = const [],
     this.isSyncing = false,
   });
 }
@@ -29,6 +33,7 @@ class SyncController extends Store<SyncState> {
   final IConnectivityService connectivityService;
   final IGoalService goalService;
   final ITaskService taskService;
+  final IHabitService habitService;
   //final IAuthUseCase authUseCase;
 
   SyncController({
@@ -36,10 +41,11 @@ class SyncController extends Store<SyncState> {
     required this.connectivityService,
     required this.goalService,
     required this.taskService,
+    required this.habitService,
     //required this.authUseCase,
   }) : super(SyncState());
 
-  get hasRecords => state.tasks.isNotEmpty && state.goals.isNotEmpty;
+  get hasRecords => state.tasks.isNotEmpty || state.goals.isNotEmpty || state.habits.isNotEmpty;
 
   Future<bool> checkStatus() async {
     bool isOnline = await connectivityService.isOnline();
@@ -50,7 +56,7 @@ class SyncController extends Store<SyncState> {
     //final isValidToken = await authUseCase.refreshToken();
     //if (!isValidToken) {
       //final result =
-      await Navigation.pushNamed('/login');
+      //await Navigation.pushNamed('/login');
      // if (result != true) {
      //   setError(UnauthenticatedError(), force: true);
      //   return false;
@@ -62,6 +68,7 @@ class SyncController extends Store<SyncState> {
   void init() async {
     await loadTaskToSync();
     await loadGoalToSync();
+    await loadHabitToSync();
     syncAvailabilityObservable.subscribe(SyncParamObservable(
         uuid: 'key_sync_store', callback: checkAppointmentsToSync
     ));
@@ -73,6 +80,9 @@ class SyncController extends Store<SyncState> {
     }
     if (value.goals > state.goals.length) {
       loadGoalToSync();
+    }
+    if (value.goals > state.habits.length) {
+      loadHabitToSync();
     }
   }
 
@@ -86,6 +96,11 @@ class SyncController extends Store<SyncState> {
     state.goals = result;
   }
 
+  Future<void> loadHabitToSync() async {
+    final result = await habitService.findAllDeSync();
+    state.habits = result;
+  }
+
   void sync() async {
     final isValid = await checkStatus();
     if (!isValid) {
@@ -95,6 +110,7 @@ class SyncController extends Store<SyncState> {
       return;
     }
     syncGoals();
+    syncHabits();
     syncTasks();
   }
 
@@ -134,8 +150,33 @@ class SyncController extends Store<SyncState> {
       setError(SnackbarManagerMessage(message: result.message!));
     } else {
       state.isSyncing = false;
-      loadTaskToSync();
+      loadGoalToSync();
       if (state.goals.isNotEmpty) {
+        setError(SnackbarManagerMessage(
+            message: 'alerts.records_already_pointed'.translate(),
+            type: SnackbarManagerType.error));
+      } else {
+        setError(SnackbarManagerMessage(
+            message: 'success-messages.sync'.translate(),
+            type: SnackbarManagerType.success));
+      }
+      Navigation.pop();
+    }
+    update(state..isSyncing = false, force: true);
+  }
+
+  void syncHabits() async {
+    update(state..isSyncing = true, force: true);
+    final result = await habitService.sync(state.habits);
+    if (result.data != null) {
+      state.habits = result.data!;
+    }
+    if(result.message != null) {
+      setError(SnackbarManagerMessage(message: result.message!));
+    } else {
+      state.isSyncing = false;
+      loadHabitToSync();
+      if (state.habits.isNotEmpty) {
         setError(SnackbarManagerMessage(
             message: 'alerts.records_already_pointed'.translate(),
             type: SnackbarManagerType.error));

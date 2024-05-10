@@ -15,6 +15,6 @@ class GoalTable extends Table {
   TextColumn get deadline => text().named('DEADLINE')();
 
   IntColumn get sync =>
-      integer().named('SINCRONIZADO').withDefault(const Constant(0))();
+      integer().named('SYNCHRONIZED').withDefault(const Constant(0))();
 
 }

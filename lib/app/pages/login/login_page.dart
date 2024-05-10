@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
@@ -25,44 +26,40 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     return Scaffold(
-      appBar: AppBar(),
       body: Column(
         children: [
-          Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: 400,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
+          SingleChildScrollView(
+            child: Stack(
+              children: [
+                Container(
+                  width: double.infinity,
+                  height: isKeyboardOpen ? 220 : 400,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                top: 200,
-                left: 0,
-                right: 0,
-                child: Column(
-                  children: [
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 100,
-                      height: 100,
-                    ),
-                    Text(
-                      'Routines',
-                      style: Theme.of(context).textTheme.headline4!.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                    ),
-                  ],
+                Positioned(
+                  top: isKeyboardOpen ? 10 : 185,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    children: [
+                      Image.asset(
+                        'assets/images/SR.png',
+                        width: 230,
+                        height: 230,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           Expanded(
             child: Padding(
@@ -120,38 +117,38 @@ class _LoginPageState extends State<LoginPage> {
                           Navigation.pushNamed('/signup');
                         },
                         child: Text('Cadastrar-se')),
-                    ValueListenableBuilder(
-                      valueListenable: controller,
-                      builder: (context, state, child) {
-                        return Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: state.isLoading
-                                    ? null
-                                    : () {
-                                        if (formKey.currentState!.validate()) {
-                                          controller.login();
-                                        }
-                                      },
-                                child: state.isLoading
-                                    ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator())
-                                    : const Text('Entrar'),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
                   ],
                 ),
               ),
             ),
           )
         ],
+      ),
+      bottomSheet: BottomSheet(
+        onClosing: () {},
+        builder: (context) {
+          return Container(
+            height: 50,
+            color: Colors.white,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (formKey.currentState!.validate()) {
+                          controller.login();
+                        }
+                      },
+                      child: const Text('Entrar'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

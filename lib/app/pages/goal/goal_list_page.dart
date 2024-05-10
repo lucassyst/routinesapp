@@ -108,52 +108,13 @@ class _GoalListPageState extends State<GoalListPage>
     );
   }
 
-  /*
-  @override
-  Widget build(BuildContext context) {
-    return ScopedBuilder<TaskController, TaskState>.transition(
-        store: controller,
-        onState: (context, state) {
-          return Scaffold(
-            appBar: AppBar(
-
-              bottom: PreferredSize(
-                preferredSize: _tabBar.preferredSize,
-                child: Material(
-                  color: Theme.of(context).colorScheme.primary,
-                  child: _tabBar,
-                ),
-              ),
-            ),
-            body: RefreshIndicator(
-              onRefresh: () async {
-                controller.loadByTab();
-              },
-              child: TabBarView(
-                controller: controller.tabController,
-                children: [
-                  currentTasks(state.currentTasks),
-                  currentTasks(state.endTasks),
-                ],
-              ),
-            ),
-            floatingActionButton: FloatingActionButton(
-              onPressed: () {
-                controller.addTask();
-              },
-              child: const Icon(Icons.add),
-            ),
-          );
-        });
-  }
-*/
   Widget listGoals(List<Goal> Goals) {
     return ListView(
       children: Goals.map((goal) {
         return GestureDetector(
           onTap: () {
             controller.selectedGoal(
-                goal); // Chamada da função dentro de uma função anônima
+                goal);
           },
           child: Card(
             child: Row(
@@ -161,7 +122,13 @@ class _GoalListPageState extends State<GoalListPage>
                 Container(
                   width: 20,
                   height: 100,
-                  color: controller.getColor(goal),
+                  decoration: BoxDecoration(
+                    color: controller.getColor(goal),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(10),
+                      bottomLeft: Radius.circular(10),
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: Row(

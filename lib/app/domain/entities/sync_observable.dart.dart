@@ -8,8 +8,9 @@ class SyncParamObservable {
 class SyncValue {
   int tasks;
   int goals;
+  int habits;
 
-  SyncValue({this.tasks = 0, this.goals = 0});
+  SyncValue({this.tasks = 0, this.goals = 0, this.habits = 0});
 }
 
 class SyncAvailabilityObservable {
@@ -17,7 +18,8 @@ class SyncAvailabilityObservable {
 
   factory SyncAvailabilityObservable() => _this;
 
-  static final SyncAvailabilityObservable _this = SyncAvailabilityObservable._getInstance();
+  static final SyncAvailabilityObservable _this =
+      SyncAvailabilityObservable._getInstance();
 
   SyncAvailabilityObservable._getInstance() : super();
 
@@ -36,10 +38,9 @@ class SyncAvailabilityObservable {
     _observers.removeWhere((subscriber) => subscriber.uuid == uuid);
   }
 
-  void notify({int? taskValue, int? goalValue}) {
+  void notify({int? taskValue, int? goalValue, int? habitValue}) {
     bool hasChanges = false;
-    if (taskValue == null &&
-        goalValue == null) {
+    if (taskValue == null && goalValue == null && habitValue == null) {
       return;
     }
     if (taskValue != null && taskValue != value.tasks) {
@@ -48,6 +49,10 @@ class SyncAvailabilityObservable {
     }
     if (goalValue != null && goalValue != value.goals) {
       value.goals = goalValue;
+      hasChanges = true;
+    }
+    if (habitValue != null && habitValue != value.habits) {
+      value.habits = habitValue;
       hasChanges = true;
     }
     if (hasChanges) {

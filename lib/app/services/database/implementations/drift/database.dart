@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart';
+import 'package:routines_app/app/domain/enum/frequency_enum.dart';
 import 'package:routines_app/app/services/database/implementations/drift/connection.dart';
 import 'package:routines_app/app/services/database/implementations/drift/daos/goal/goal.dart';
+import 'package:routines_app/app/services/database/implementations/drift/daos/habit/habit.dart';
 import 'package:routines_app/app/services/database/implementations/drift/daos/task/task.dart';
 import 'package:routines_app/app/services/database/implementations/drift/i_database.dart';
 import 'package:routines_app/app/services/database/implementations/drift/tables/goal/goal.dart';
+import 'package:routines_app/app/services/database/implementations/drift/tables/habit/habit.dart';
 import 'package:routines_app/app/services/database/implementations/drift/tables/task/task.dart';
 
 part 'database.g.dart';
@@ -11,9 +14,11 @@ part 'database.g.dart';
 @DriftDatabase(tables: [
   TaskTable,
   GoalTable,
+  HabitTable,
 ], daos: [
   TaskDAO,
   GoalDAO,
+  HabitDAO,
 ], views: [])
 class DatabaseProvider extends _$DatabaseProvider implements IDatabaseProvider {
   DatabaseInfo databaseInfo;
@@ -49,6 +54,8 @@ class DatabaseProvider extends _$DatabaseProvider implements IDatabaseProvider {
         return TaskDAO(this) as T;
       case 'goal':
         return GoalDAO(this) as T;
+      case 'habit':
+        return HabitDAO(this) as T;
       default:
         throw Exception('${T.toString()} not implemented');
     }

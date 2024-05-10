@@ -26,7 +26,6 @@ class AppConfig {
     AppType type,
     AppValues values,
   ) {
-    _instance ??= AppConfig._internal(type, values);
     return _instance;
   }
 

@@ -80,6 +80,7 @@ class TaskService implements ITaskService {
     }
   }
 
+  @override
   Future<List<Task>> findAllByGoalUuid(String goalUuid) async {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findAllByGoalUuid(goalUuid);
@@ -178,6 +179,11 @@ class TaskService implements ITaskService {
     try {
       final response = await HttpService.instance
           .graphQL(data: taskSync(tasks.map((task) => task.toGraph()).toList()));
+      tasks = [];
+      for (var taskMap in response.data['data']['syncTask']) {
+        tasks.add(Task.fromMap(taskMap));
+      }
+      markAsSynced(tasks);
       markAsSynced(response.data);
       return ReturnData(
         data: response.data,

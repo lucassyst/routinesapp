@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/di/service_locator.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
+import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/goal/goal_page.dart';
+import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
+import 'package:routines_app/app/pages/habit/habit_page.dart';
 import 'package:routines_app/app/pages/home/controller/home_controller.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
 import 'package:routines_app/app/pages/login/login_page.dart';
@@ -41,6 +44,13 @@ class AppRoutes {
       return GoalPage(
         controller: ServiceLocator().get<GoalController>(),
         goal: goal,
+      );
+    },
+    '/habit': (context) {
+      final Habit habit = ModalRoute.of(context)!.settings.arguments as Habit;
+      return HabitPage(
+        controller: ServiceLocator().get<HabitController>(),
+        habit: habit,
       );
     },
     '/sync': (context) =>

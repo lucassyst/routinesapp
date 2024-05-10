@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/domain/entities/user.dart';
 import 'package:routines_app/app/domain/entities/credential.dart';
-import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 
 import '../../../services/login/login_service.dart';

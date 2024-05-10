@@ -15,6 +15,7 @@ class DataState {
 class DataController extends Store<DataState> {
   final ITaskService taskService;
   final IGoalService goalService;
+
   //final ILocalStorage localStorage;
   final IConnectivityService connectivityService;
   late DateTime lastSync;
@@ -25,8 +26,8 @@ class DataController extends Store<DataState> {
     required this.connectivityService,
     //required this.localStorage,
   }) : super(
-    DataState(data: []),
-  );
+          DataState(data: []),
+        );
 
   void init() async {
     lastSync = DateTime.now();
@@ -54,10 +55,11 @@ class DataController extends Store<DataState> {
       return;
     }
     //final isValidToken = await authUseCase.refreshToken();
-   // if (!isValidToken) {
-      final result = await Navigation.pushNamed(
-        '/login',
-      );
+    // if (!isValidToken) {
+    //final result =
+    await Navigation.pushNamed(
+      '/login',
+    );
     //     if (result != true) {
     //     setError(UnauthenticatedError(), force: true);
     //      return;
@@ -110,7 +112,6 @@ class DataController extends Store<DataState> {
       loadSpecificData(element);
     }
   }
-
 
   void handleClose() async {
     //await localStorage.save(AppConstants.LOCAL_STORAGE_LAST_SYNC_KEY, lastSync);

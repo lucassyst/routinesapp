@@ -3,7 +3,9 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/widgets/scaffold/scaffold_widget.dart';
 import 'package:routines_app/app/pages/goal/goal_list_page.dart';
 import 'package:routines_app/app/pages/graph/graph_page.dart';
+import 'package:routines_app/app/pages/habit/habit_list_page.dart';
 import 'package:routines_app/app/pages/home/controller/home_controller.dart';
+import 'package:routines_app/app/pages/routine/routine_page.dart';
 import 'package:routines_app/app/pages/task/task_list_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -44,6 +46,8 @@ class _HomePageState extends State<HomePage> {
                   TaskListPage(controller: controller.taskController),
                   GoalListPage(controller: controller.goalController),
                   GraphPage(controller: controller.graphController),
+                  HabitListPage(controller: controller.habitController),
+                  RoutinePage(controller: controller.routineController),
                 ],
               ),
               bottomNavigationBar: BottomNavigationBar(

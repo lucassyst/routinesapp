@@ -65,7 +65,6 @@ class GoalService implements IGoalService {
     }
   }
 
-  @override
   Future<void> markAsSynced(List<Goal> data) async {
     for (final item in data) {
       await databaseProvider.getDAO<GoalDAO>().markAsSynced(item);
@@ -143,9 +142,13 @@ class GoalService implements IGoalService {
     try {
       final response = await HttpService.instance
           .graphQL(data: goalSync(goals.map((goal) => goal.toGraph()).toList()));
-      markAsSynced(response.data);
+      goals = [];
+      for (var goalMap in response.data['data']['syncGoal']) {
+        goals.add(Goal.fromMap(goalMap));
+      }
+      markAsSynced(goals);
       return ReturnData(
-        data: response.data,
+        data: goals,
         statusCode: 200,
       );
     } on HttpError catch (error) {

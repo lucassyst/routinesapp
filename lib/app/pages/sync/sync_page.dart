@@ -6,6 +6,7 @@ import 'package:routines_app/app/domain/widgets/no_internet/no_internet_widget.d
 import 'package:routines_app/app/domain/widgets/unauthenticated/unauthenticated_widget.dart';
 import 'package:routines_app/app/pages/sync/controller/sync_controller.dart';
 import 'package:routines_app/app/widgets/shimmer/shimmer_widget.dart';
+import 'package:routines_app/app/widgets/snackbar_manager/snackbar_manager_widget.dart';
 import '../../domain/errors/network_error.dart';
 import '../../domain/errors/unauthenticated.dart';
 import 'widgets/expansion_panel_list_sync.dart';
@@ -30,7 +31,7 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
     super.initState();
     controller.init();
     controller.observer(
-      //onError: (error) => SnackbarManagerWidget.showMessage(context, error),
+      onError: (error) => SnackbarManagerWidget.showMessage(context, error),
     );
   }
 

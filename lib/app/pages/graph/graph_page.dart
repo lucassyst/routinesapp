@@ -37,6 +37,31 @@ class _GraphPageState extends State<GraphPage> {
               children: [
                 SizedBox(
                   height: 180.0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Text('Esta Semana',
+                            style: TextStyle(
+                                fontSize: 20.0, fontWeight: FontWeight.bold)),
+                      ),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            totalCard("Tarefas", totalTask.toInt()),
+                            totalCard("Hábitos", totalTask.toInt()),
+                            totalCard("Metas", totalTask.toInt()),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 180.0,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -54,6 +79,40 @@ class _GraphPageState extends State<GraphPage> {
             ),
           );
         });
+  }
+
+  Widget totalCard(String title, int value) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 10.0),
+      child: Container(
+        width: 130.0,
+        height: 130.0,
+        decoration: BoxDecoration(
+          color: Colors.grey[800],
+          borderRadius: BorderRadius.circular(6.0),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                  color: Colors.amber,
+                  fontSize: 18.0,),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+              child: Text(
+                value.toString(),
+                style: TextStyle(
+                    color: Colors.amber,
+                    fontSize: 28.0),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   loadTaskChart(List<Task> tasks) {

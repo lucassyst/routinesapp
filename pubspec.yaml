@@ -28,7 +28,7 @@ dependencies:
   http: 1.0.0
   drift: 2.9.0
   sqlite3_flutter_libs: 0.5.0
-  uuid: 3.0.5
+  uuid: 4.1.0
   path_provider: 2.0.2
   intl: ^0.18.1
   connectivity_plus: 4.0.1
@@ -36,6 +36,9 @@ dependencies:
   flutter_modular: 5.0.3
   badges: 3.1.1
   fl_chart: 0.36.2
+  syncfusion_flutter_calendar: ^25.1.38
+  flutter_iconpicker: 3.4.4
+
 
 
 dev_dependencies:

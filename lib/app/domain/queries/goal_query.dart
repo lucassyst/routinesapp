@@ -20,7 +20,7 @@ String goalSaveAll(List<String> data) {
 String goalSync(List<String> data) {
   return '''
     mutation {
-      sync(goals: $data) {
+      syncGoal(goals: $data) {
         id
         name
         description

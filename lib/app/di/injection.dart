@@ -4,7 +4,9 @@ import 'package:routines_app/app/domain/services/records_to_upload/i_records_to_
 import 'package:routines_app/app/domain/services/records_to_upload/records_to_upload.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/graph/controller/graph_controller.dart';
+import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
 import 'package:routines_app/app/pages/home/controller/home_controller.dart';
+import 'package:routines_app/app/pages/routine/controller/routine_controller.dart';
 import 'package:routines_app/app/pages/splash/controller/splash_controller.dart';
 import 'package:routines_app/app/pages/sync/controller/sync_controller.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
@@ -15,6 +17,8 @@ import 'package:routines_app/app/services/database/implementations/drift/databas
 import 'package:routines_app/app/services/database/implementations/drift/i_database.dart';
 import 'package:routines_app/app/services/goal/goal_service.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
+import 'package:routines_app/app/services/habit/habit_service.dart';
+import 'package:routines_app/app/services/habit/i_habit_service.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 import 'package:routines_app/app/services/task/task_service.dart';
 
@@ -27,7 +31,7 @@ class Injection {
     ServiceLocator().registerLazySingleton<IDatabaseProvider>(() {
       return DatabaseProvider(
           databaseInfo:
-              const DatabaseInfo(dbName: 'routines4.db', logStatements: true));
+              const DatabaseInfo(dbName: 'routines5.db', logStatements: true));
     });
     ServiceLocator().registerLazySingleton<ITaskService>(() => TaskService(
           databaseProvider: ServiceLocator().get<IDatabaseProvider>(),
@@ -44,10 +48,22 @@ class Injection {
     ServiceLocator().registerLazySingleton<GoalController>(() => GoalController(
         goalService: ServiceLocator().get<IGoalService>(),
         taskService: ServiceLocator().get<ITaskService>()));
+    ServiceLocator().registerLazySingleton<IHabitService>(() => HabitService(
+          databaseProvider: ServiceLocator().get<IDatabaseProvider>(),
+        ));
+    ServiceLocator()
+        .registerLazySingleton<HabitController>(() => HabitController(
+              habitService: ServiceLocator().get<IHabitService>(),
+            ));
     ServiceLocator()
         .registerLazySingleton<GraphController>(() => GraphController(
               taskService: ServiceLocator().get<ITaskService>(),
             ));
+    ServiceLocator().registerLazySingleton(() => RoutineController(
+          taskService: ServiceLocator().get<ITaskService>(),
+          goalService: ServiceLocator().get<IGoalService>(),
+          habitService: ServiceLocator().get<IHabitService>(),
+        ));
     ServiceLocator().registerLazySingleton<IConnectivityService>(
       () => ConnectivityPlusService(),
     );
@@ -56,6 +72,8 @@ class Injection {
     ServiceLocator().registerLazySingleton<IRecordsToUploadService>(
         () => RecordsToUploadService(
               taskService: ServiceLocator().get<ITaskService>(),
+              goalService: ServiceLocator().get<IGoalService>(),
+              habitService: ServiceLocator().get<IHabitService>(),
               syncAvailabilityObservable:
                   ServiceLocator().get<SyncAvailabilityObservable>(),
             ));
@@ -66,6 +84,7 @@ class Injection {
         connectivityService: ServiceLocator().get<IConnectivityService>(),
         goalService: ServiceLocator().get<IGoalService>(),
         taskService: ServiceLocator().get<ITaskService>(),
+        habitService: ServiceLocator().get<IHabitService>(),
       ),
     );
     ServiceLocator().registerLazySingleton<HomeController>(
@@ -74,7 +93,9 @@ class Injection {
         taskService: ServiceLocator().get<ITaskService>(),
         taskController: ServiceLocator().get<TaskController>(),
         goalController: ServiceLocator().get<GoalController>(),
+        habitController: ServiceLocator().get<HabitController>(),
         graphController: ServiceLocator().get<GraphController>(),
+        routineController: ServiceLocator().get<RoutineController>(),
       ),
     );
   }

@@ -48,7 +48,7 @@ class Goal {
     return Goal(
       id: map['id'],
       deadline: map['deadline'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(map['deadline'])
+          ? DateTime.parse(map['deadline'])
           : null,
       description: map['description'],
       name: map['name'],
@@ -59,10 +59,11 @@ class Goal {
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, deadline: "$deadline", description: "$description", name: "$name, isSync: $isSync"}';
+      '{id: $id, deadline: "${deadline!.toIso8601String()}", description: "$description", name: "$name", isSync: $isSync, uuid: "$uuid"}';
 
   factory Goal.fromJson(String source) => Goal.fromMap(json.decode(source));
 
+  @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
@@ -75,5 +76,7 @@ class Goal {
   }
 
   @override
+  // TODO: implement hashCode
   int get hashCode => super.hashCode;
+
 }
