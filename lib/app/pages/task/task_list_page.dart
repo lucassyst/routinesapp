@@ -129,44 +129,46 @@ class _TaskListPageState extends State<TaskListPage>
                   width: 20,
                   height: 100,
                 ),
+                SizedBox(width: 8),
                 Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Text(task.name,
-                                  style: const TextStyle(fontSize: 20)),
-                            ),
-                            Text(task.beginTaskDate.toString()),
-                          ],
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Container(
+                          width: double.infinity,
+                          child: Text(
+                            task.name,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 20),
+                          ),
                         ),
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          IconButton(
-                              onPressed: () {},
-                              icon: Icon(Icons.access_time_outlined),
-                              iconSize: 25,
-                              color: Colors.green),
-                          IconButton(
-                              onPressed: () {
-                                controller.isDone(task);
-                              },
-                              icon: Icon(Icons.check_circle_outline),
-                              iconSize: 40,
-                              color: Colors.green),
-                        ],
-                      )
+                      Text(task.beginTaskDate.toString()),
                     ],
                   ),
                 ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: () {},
+                      icon: Icon(Icons.access_time_outlined),
+                      iconSize: 25,
+                      color: Colors.green,
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        controller.isDone(task);
+                      },
+                      icon: Icon(Icons.check_circle_outline),
+                      iconSize: 40,
+                      color: Colors.green,
+                    ),
+                  ],
+                )
               ],
             ),
           ),
