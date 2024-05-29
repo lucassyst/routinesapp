@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
@@ -31,6 +32,7 @@ class SyncState {
 class SyncController extends Store<SyncState> {
   final SyncAvailabilityObservable syncAvailabilityObservable;
   final IConnectivityService connectivityService;
+  late TabController tabController;
   final IGoalService goalService;
   final ITaskService taskService;
   final IHabitService habitService;
@@ -65,13 +67,27 @@ class SyncController extends Store<SyncState> {
     return true;
   }
 
-  void init() async {
+  void init(TabController tabController) async {
+    this.tabController = tabController;
     await loadTaskToSync();
     await loadGoalToSync();
     await loadHabitToSync();
     syncAvailabilityObservable.subscribe(SyncParamObservable(
         uuid: 'key_sync_store', callback: checkAppointmentsToSync
     ));
+  }
+
+  int get initialIndex {
+    if (state.tasks.isNotEmpty) {
+      return 0;
+    }
+    if (state.goals.isNotEmpty) {
+      return 1;
+    }
+    if (state.habits.isNotEmpty) {
+      return 2;
+    }
+    return 0;
   }
 
   void checkAppointmentsToSync(SyncValue value) {
@@ -89,16 +105,19 @@ class SyncController extends Store<SyncState> {
   Future<void> loadTaskToSync() async {
     final result = await taskService.findAllDeSync();
     state.tasks = result;
+    update(state, force: true);
   }
 
   Future<void> loadGoalToSync() async {
     final result = await goalService.findAllDeSync();
     state.goals = result;
+    update(state, force: true);
   }
 
   Future<void> loadHabitToSync() async {
     final result = await habitService.findAllDeSync();
     state.habits = result;
+    update(state, force: true);
   }
 
   void sync() async {
@@ -109,9 +128,15 @@ class SyncController extends Store<SyncState> {
     if (state.isSyncing) {
       return;
     }
-    syncGoals();
-    syncHabits();
-    syncTasks();
+    if (tabController.index == 0) {
+      syncTasks();
+    }
+    if (tabController.index == 1) {
+      syncGoals();
+    }
+    if (tabController.index == 2) {
+      syncHabits();
+    }
   }
 
 
@@ -128,11 +153,11 @@ class SyncController extends Store<SyncState> {
       loadTaskToSync();
       if (state.tasks.isNotEmpty) {
         setError(SnackbarManagerMessage(
-            message: 'alerts.records_already_pointed'.translate(),
+            message: 'Existem registros já apontados. Atualize para eliminar os apontamentos duplicados.',
             type: SnackbarManagerType.error));
       } else {
         setError(SnackbarManagerMessage(
-            message: 'success-messages.sync'.translate(),
+            message: 'Sincronização realizada com sucesso.',
             type: SnackbarManagerType.success));
       }
       Navigation.pop();
@@ -153,11 +178,11 @@ class SyncController extends Store<SyncState> {
       loadGoalToSync();
       if (state.goals.isNotEmpty) {
         setError(SnackbarManagerMessage(
-            message: 'alerts.records_already_pointed'.translate(),
+            message: 'Existem registros já apontados. Atualize para eliminar os apontamentos duplicados.',
             type: SnackbarManagerType.error));
       } else {
         setError(SnackbarManagerMessage(
-            message: 'success-messages.sync'.translate(),
+            message: 'Sincronização realizada com sucesso.',
             type: SnackbarManagerType.success));
       }
       Navigation.pop();
@@ -178,11 +203,11 @@ class SyncController extends Store<SyncState> {
       loadHabitToSync();
       if (state.habits.isNotEmpty) {
         setError(SnackbarManagerMessage(
-            message: 'alerts.records_already_pointed'.translate(),
+            message: 'Existem registros já apontados. Atualize para eliminar os apontamentos duplicados.',
             type: SnackbarManagerType.error));
       } else {
         setError(SnackbarManagerMessage(
-            message: 'success-messages.sync'.translate(),
+            message: 'Sincronização realizada com sucesso.',
             type: SnackbarManagerType.success));
       }
       Navigation.pop();

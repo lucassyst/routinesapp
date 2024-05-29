@@ -18,9 +18,13 @@ class HabitDAO extends DatabaseAccessor<DatabaseProvider>
 
   @override
   Future<List<Habit>> findAll() async {
-    final result = await select(habitTable).get();
+    final query = await select(habitTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(habitTable.iconUuid)),
+    ])
+      ..where(habitTable.isActive.equals(true));
+    final result = await query.get();
     return result
-        .map((data) => HabitDBMapper.fromData(data))
+        .map((e) => HabitDBMapper.fromJoinMap(e.rawData.data))
         .toList();
   }
 
@@ -43,10 +47,14 @@ class HabitDAO extends DatabaseAccessor<DatabaseProvider>
   }
 
   Future<List<Habit>> findAllDeSync() async {
-    final result = await (select(habitTable)
-      ..where((tbl) => tbl.sync.equals(0)))
-        .get();
-    return result.map((e) => HabitDBMapper.fromData(e)).toList();
+    final query = await select(habitTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(habitTable.iconUuid)),
+    ])
+      ..where(habitTable.sync.equals(0));
+    final result = await query.get();
+    return result
+        .map((e) => HabitDBMapper.fromJoinMap(e.rawData.data))
+        .toList();
   }
 
   @override

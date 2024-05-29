@@ -9,7 +9,7 @@ enum FrequencyEnum {
   String get nome {
     switch (this) {
       case FrequencyEnum.daily:
-        return 'Diário';
+        return 'Diária';
       case FrequencyEnum.weekly:
         return 'Semanal';
       case FrequencyEnum.biweekly:

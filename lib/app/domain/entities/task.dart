@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:routines_app/app/domain/entities/IconModel.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 
@@ -15,6 +16,9 @@ class Task {
   bool isDone;
   Goal? goal;
   bool isSync;
+  bool isActive;
+  IconModel? icon;
+
 
   Task({
     this.id,
@@ -25,10 +29,12 @@ class Task {
     this.description,
     required this.name,
     required this.isDone,
+    required this.isActive,
     this.goal,
     this.isSync = false,
-    uuid,
-  }) : uuid = uuid ?? UuidUtils.generate();
+    required this.uuid,
+    this.icon,
+  });
 
   Task.zero()
       : id = 0,
@@ -41,6 +47,8 @@ class Task {
         isDone = false,
         goal = null,
         isSync = false,
+        isActive = true,
+        icon = IconModel.zero(),
         uuid = UuidUtils.generate();
 
   Map<String, dynamic> toMap() {
@@ -55,6 +63,9 @@ class Task {
       'isDone': isDone,
       'isSync': isSync,
       'goal': goal?.toMap(),
+      'uuid': uuid,
+      'isActive': isActive,
+      'icon': icon?.toMap() ?? '',
     };
   }
 
@@ -64,7 +75,7 @@ class Task {
       time: map['time'],
       creationDate: DateTime.parse(map['creationDate']),
       beginTaskDate: DateTime.parse(map['beginTaskDate']),
-      endTaskDate: map['endTaskDate'] != null
+      endTaskDate: map['endTaskDate'] != null && map['endTaskDate'] != '' && map['endTaskDate'] != 'null'
           ? DateTime.parse(map['endTaskDate'])
           : null,
       description: map['description'],
@@ -73,13 +84,15 @@ class Task {
       goal: map['goal'] != null ? Goal.fromMap(map['goal']) : null,
       uuid: map['uuid'],
       isSync: map['isSync'],
+      isActive: map['isActive'],
+      icon: map['icon'] != '' ? IconModel.fromMap(map['icon']) : null,
     );
   }
 
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, time: $time, creationDate: "${creationDate.toIso8601String()}", beginTaskDate: "${beginTaskDate.toIso8601String()}", endTaskDate: "$endTaskDate", description: "$description", name: "$name", isDone: $isDone , goal: ${goal?.toGraph()}, uuid: "$uuid", isSync: $isSync}';
+      '{id: $id, time: $time, creationDate: "${creationDate.toIso8601String()}", beginTaskDate: "${beginTaskDate.toIso8601String()}", endTaskDate: "$endTaskDate", description: "$description", name: "$name", isDone: $isDone , goal: ${goal?.toGraph()}, uuid: "$uuid", isSync: $isSync, isActive: $isActive, icon: ${icon?.toGraph()}}';
 
   factory Task.fromJson(String source) => Task.fromMap(json.decode(source));
 }

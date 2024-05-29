@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:routines_app/app/domain/entities/IconModel.dart';
 import 'package:routines_app/app/domain/enum/frequency_enum.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 
@@ -15,7 +16,10 @@ class Habit {
   String cue;
   String action;
   String reward;
+  bool isActive;
+  bool isDone;
   int sequence;
+  IconModel? icon;
 
   Habit({
     this.id,
@@ -28,9 +32,12 @@ class Habit {
     required this.action,
     required this.reward,
     required this.sequence,
-    uuid,
+    required this.isActive,
+    required this.isDone,
+    required this.uuid,
+    this.icon,
     this.isSync = false,
-  }) : uuid = uuid ?? UuidUtils.generate();
+  });
 
   Habit.zero()
       : id = 0,
@@ -44,6 +51,9 @@ class Habit {
         reward = '',
         sequence = 0,
         isSync = false,
+        isActive = false,
+        isDone = false,
+        icon = IconModel.zero(),
         uuid = UuidUtils.generate();
 
 
@@ -60,6 +70,10 @@ class Habit {
       'reward': reward,
       'sequence': sequence,
       'isSync': isSync,
+      'isActive': isActive,
+      'isDone': isDone,
+      'uuid': uuid,
+      'icon': icon?.toMap(),
     };
   }
 
@@ -76,13 +90,17 @@ class Habit {
       reward: map['reward'],
       sequence: map['sequence'],
       isSync: map['isSync'],
+      isActive: map['isActive'],
+      isDone: map['isDone'],
+      uuid: map['uuid'],
+      icon: IconModel.fromMap(map['icon']),
     );
   }
 
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, beginDate: "${beginDate.toIso8601String()}", description: "$description", name: "$name", hour: "$hour", frequency: "${frequency.toString()}", cue: "$cue", action: "$action", reward: "$reward", sequence: $sequence, isSync: $isSync}';
+      '{id: $id, beginDate: "${beginDate.toIso8601String()}", description: "$description", name: "$name", hour: "$hour", frequency: "${frequency.toString()}", cue: "$cue", action: "$action", reward: "$reward", sequence: $sequence, isSync: $isSync, isActive: $isActive, isDone: $isDone, uuid: "$uuid", icon: ${icon?.toGraph()}}';
 
   factory Habit.fromJson(String source) => Habit.fromMap(json.decode(source));
 }

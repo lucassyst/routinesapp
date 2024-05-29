@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
+import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 
@@ -26,6 +27,7 @@ class TaskState {
 class TaskController extends Store<TaskState> {
   final ITaskService taskService;
   final IGoalService goalService;
+  final IIconModelService iconService;
   late TabController tabController;
   TextEditingController descriptionController = TextEditingController();
   TextEditingController timeController = TextEditingController();
@@ -34,14 +36,14 @@ class TaskController extends Store<TaskState> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   late Function(String message) showSnackBar;
 
-  TaskController({required this.taskService, required this.goalService}) : super(TaskState());
+  TaskController({required this.taskService, required this.goalService, required this.iconService}) : super(TaskState());
 
   void init(Function(String message) showSnackBar, Task? task, TabController tabController) async {
     this.tabController = tabController;
     this.showSnackBar = showSnackBar;
+    await loadGoals();
     state.task = task;
     update(state, force: true);
-    loadGoals();
     loadTasks();
     tabController.index = 0;
   }
@@ -63,7 +65,7 @@ class TaskController extends Store<TaskState> {
     update(state, force: true);
   }
 
-  void loadGoals() async {
+  Future<void> loadGoals() async {
     final data = await goalService.findAllLocal();
     state.goalList = data;
     update(state, force: true);
@@ -87,13 +89,14 @@ class TaskController extends Store<TaskState> {
 
   void saveTask(Task task) async {
     state.isLoading = true;
-    task.name = nameController.text;
+    task.name = nameController.text.substring(0, 1).toUpperCase() + nameController.text.substring(1);
     task.description = descriptionController.text;
     task.time = int.parse(timeController.text);
     task.beginTaskDate = dateController.text != ''
     ? DateFormat('dd/MM/yyyy HH:mm:ss').parse(dateController.text)
         : DateTime.now();
     task.isSync = false;
+    await iconService.save(task.icon!);
     final data = await taskService.save(task);
     if (data) {
       resetFields();
@@ -101,7 +104,6 @@ class TaskController extends Store<TaskState> {
       showSnackBar('salvou');
       state.isLoading = false;
       Navigation.pop();
-      //loadTasks();
       return;
     }
     showSnackBar('nao salvou');
@@ -130,12 +132,15 @@ class TaskController extends Store<TaskState> {
     Navigation.pushNamed('/task', arguments: task);
   }
 
-  void addTask() {
+  void addTask(Goal? goal) {
     state.task = Task.zero();
     descriptionController = TextEditingController(text: '');
     timeController = TextEditingController(text: '');
     dateController = TextEditingController(text: '');
     nameController = TextEditingController(text: '');
+    if (goal != null) {
+      state.task!.goal = goal;
+    }
     Navigation.pushNamed('/task', arguments: state.task);
   }
 

@@ -1,4 +1,5 @@
 import 'package:badges/badges.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
@@ -37,7 +38,8 @@ class _TaskListPageState extends State<TaskListPage>
 
   TabBar get _tabBar => TabBar(
         labelColor: Colors.white,
-        indicatorColor: Theme.of(context).colorScheme.secondary,
+        indicatorColor: Theme.of(context).colorScheme.onSecondary,
+        indicatorSize: TabBarIndicatorSize.tab,
         controller: controller.tabController,
         tabs: [
           Tab(
@@ -75,7 +77,7 @@ class _TaskListPageState extends State<TaskListPage>
           body: Column(
             children: [
               Material(
-                color: Theme.of(context).colorScheme.primary,
+                color: Theme.of(context).colorScheme.secondary,
                 child: Container(
                   constraints: BoxConstraints.expand(height: kToolbarHeight),
                   child: _tabBar,
@@ -86,12 +88,15 @@ class _TaskListPageState extends State<TaskListPage>
                   onRefresh: () async {
                     controller.loadByTab();
                   },
-                  child: TabBarView(
-                    controller: controller.tabController,
-                    children: [
-                      listTasks(state.currentTasks),
-                      listTasks(state.endTasks),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: TabBarView(
+                      controller: controller.tabController,
+                      children: [
+                        listTasks(state.currentTasks),
+                        listTasks(state.endTasks),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -99,9 +104,15 @@ class _TaskListPageState extends State<TaskListPage>
           ),
           floatingActionButton: FloatingActionButton(
             onPressed: () {
-              controller.addTask();
+              controller.addTask(null);
             },
-            child: const Icon(Icons.add),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0),
+            ),
+            child: Icon(Icons.add,
+                size: 30, color: Theme.of(context).colorScheme.onPrimary),
           ),
         );
       },
@@ -116,6 +127,9 @@ class _TaskListPageState extends State<TaskListPage>
             controller.selectedTask(task);
           },
           child: Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.0),
+            ),
             child: Row(
               children: [
                 Container(
@@ -127,45 +141,63 @@ class _TaskListPageState extends State<TaskListPage>
                     ),
                   ),
                   width: 20,
-                  height: 100,
+                  height: 90,
                 ),
-                SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
-                        child: Container(
-                          width: double.infinity,
-                          child: Text(
-                            task.name,
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                            style: const TextStyle(fontSize: 20),
+                      Row(
+                        children: [
+                          Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 5.0, right: 5.0),
+                              child: Icon(
+                                  task.icon?.toIconData() ?? Icons.ac_unit,
+                                  size: 25)),
+                          Container(
+                            width: MediaQuery.of(context).size.width * 0.50,
+                            child: Text(
+                              task.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.bold),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                      Text(task.beginTaskDate.toString()),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 35.0),
+                        child: Text(DateFormat('dd/MM/yyyy HH:mm:ss')
+                            .format(task.beginTaskDate)),
+                      ),
                     ],
                   ),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(Icons.access_time_outlined),
-                      iconSize: 25,
-                      color: Colors.green,
+                    Column(
+                      children: [
+                        Text('Duração'),
+                        Text(
+                          '${task.time}min',
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () {
-                        controller.isDone(task);
-                      },
-                      icon: Icon(Icons.check_circle_outline),
-                      iconSize: 40,
-                      color: Colors.green,
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: IconButton(
+                        onPressed: () {
+                          controller.isDone(task);
+                        },
+                        icon: const Icon(Icons.check_circle_outline),
+                        iconSize: 40,
+                        color: controller.getColor(task),
+                      ),
                     ),
                   ],
                 )

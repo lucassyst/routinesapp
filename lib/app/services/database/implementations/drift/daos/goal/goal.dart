@@ -18,9 +18,13 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
 
   @override
   Future<List<Goal>> findAll() async {
-    final result = await select(goalTable).get();
+    final query = await select(goalTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(goalTable.iconUuid)),
+    ])
+      ..where(goalTable.isActive.equals(true));
+    final result = await query.get();
     return result
-        .map((data) => GoalDBMapper.fromData(data))
+        .map((e) => GoalDBMapper.fromJoinMap(e.rawData.data))
         .toList();
   }
 
@@ -43,10 +47,14 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
   }
 
   Future<List<Goal>> findAllDeSync() async {
-    final result = await (select(goalTable)
-      ..where((tbl) => tbl.sync.equals(0)))
-        .get();
-    return result.map((e) => GoalDBMapper.fromData(e)).toList();
+    final query = await select(goalTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(goalTable.iconUuid)),
+    ])
+      ..where(goalTable.sync.equals(0));
+    final result = await query.get();
+    return result
+        .map((e) => GoalDBMapper.fromJoinMap(e.rawData.data))
+        .toList();
   }
 
   @override
@@ -62,7 +70,7 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
     await delete(goalTable).go();
   }
 
-  Future<void> markAsSynced(Goal entity) async {
+  Future<void> updateGoal(Goal entity) async {
     await (update(goalTable)
       ..where((tbl) => tbl.uuid.equals(entity.uuid)))
         .write(GoalDBMapper.toData(entity));

@@ -3,11 +3,12 @@ import 'package:routines_app/app/di/service_locator.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
+import 'package:routines_app/app/pages/data/controller/data_controller.dart';
+import 'package:routines_app/app/pages/data/data_page.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/goal/goal_page.dart';
 import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
 import 'package:routines_app/app/pages/habit/habit_page.dart';
-import 'package:routines_app/app/pages/home/controller/home_controller.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
 import 'package:routines_app/app/pages/login/login_page.dart';
 import 'package:routines_app/app/pages/login/signup_page.dart';
@@ -23,13 +24,11 @@ import '../pages/splash/splash_page.dart';
 class AppRoutes {
   static final routes = {
     '/': (context) => SplashPage(
-          controller: ServiceLocator().get<SplashController>(),
-        ),
+      controller: ServiceLocator().get<SplashController>(),
+    ),
     '/login': (context) =>
         LoginPage(controller: ServiceLocator().get<LoginController>()),
-    '/home': (context) => HomePage(
-          controller: ServiceLocator().get<HomeController>(),
-        ),
+    '/home': (context) => HomePage(),
     '/signup': (context) =>
         SignupPage(controller: ServiceLocator().get<LoginController>()),
     '/task': (context) {
@@ -55,6 +54,9 @@ class AppRoutes {
     },
     '/sync': (context) =>
         SyncPage(controller: ServiceLocator().get<SyncController>()),
+    '/data': (context) => DataPage(
+      store: ServiceLocator().get<DataController>(),
+    ),
   };
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -67,6 +69,6 @@ class AppRoutes {
     }
     return MaterialPageRoute(
         builder: (context) =>
-            const Scaffold(body: Center(child: Text('NotFound'))));
+        const Scaffold(body: Center(child: Text('NotFound'))));
   }
 }

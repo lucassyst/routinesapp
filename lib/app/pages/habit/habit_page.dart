@@ -1,7 +1,8 @@
-import 'package:flutter_iconpicker/flutter_iconpicker.dart';
+import 'package:flutter_iconpicker/flutter_iconpicker.dart'
+    as FlutterIconPicker;
 import 'package:intl/intl.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
-import 'package:flutter/material.dart' hide Badge;
+import 'package:flutter/material.dart';
 import 'package:routines_app/app/domain/enum/frequency_enum.dart';
 import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
 
@@ -17,23 +18,28 @@ class HabitPage extends StatefulWidget {
 
 class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
   HabitController get controller => widget.controller;
-  Icon? icon;
+  IconData? icon;
 
   pickIcon() async {
-    IconData? icon = await showIconPicker(context,
-        iconPackModes: [IconPack.material]);
+    IconData? selectedIcon = await FlutterIconPicker.showIconPicker(context,
+        iconPackModes: [FlutterIconPicker.IconPack.material]);
 
-    icon = Icon(icon) as IconData?;
-    setState(() {});
-
-    debugPrint('Picked Icon:  $icon');
+    if (selectedIcon != null) {
+      setState(() {
+        icon = selectedIcon;
+      });
+      debugPrint('Picked Icon:  $selectedIcon');
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    controller.init(showSnackBar, widget.habit,
-        TabController(length: 2, vsync: this, initialIndex: 0));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.init(showSnackBar, widget.habit);
+      setState(
+          () {});
+    });
   }
 
   @override
@@ -48,13 +54,23 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 50),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: Form(
                   key: controller.formKey,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      AnimatedSwitcher(duration: Duration(milliseconds: 300), child: InkWell(onTap: () {pickIcon();},child: Icon(Icons.ac_unit))),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            child: InkWell(
+                              onTap: pickIcon,
+                              child: Icon(icon ?? Icons.ac_unit, size: 40,
+                                  key: ValueKey<IconData>(icon ?? Icons.ac_unit)),
+                            )),
+                      ),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: TextFormField(
@@ -128,7 +144,9 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
                           ),
                           value: controller.state.habit?.frequency,
                           onChanged: (FrequencyEnum? newValue) {
-                            controller.updateFrequency(newValue);
+                            setState(() {
+                              controller.updateFrequency(newValue);
+                            });
                           },
                           items: FrequencyEnum.list()
                               .map<DropdownMenuItem<FrequencyEnum>>(
@@ -140,8 +158,7 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium!
-                                    .copyWith(
-                                        color: Colors.black54),
+                                    .copyWith(color: Colors.black54),
                               ),
                             );
                           }).toList(),
@@ -204,8 +221,7 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
                       onPressed: controller.isLoading
                           ? null
                           : () {
-                              if (controller.formKey.currentState!
-                                  .validate()) {
+                              if (controller.formKey.currentState!.validate()) {
                                 controller.saveHabit(widget.habit);
                               }
                             },

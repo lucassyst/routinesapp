@@ -1,9 +1,11 @@
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:intl/intl.dart';
+import 'package:routines_app/app/domain/entities/IconModel.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 import 'package:flutter/material.dart' hide Badge;
+import 'package:flutter_iconpicker/flutter_iconpicker.dart'
+    as FlutterIconPicker;
 
 class TaskPage extends StatefulWidget {
   final TaskController controller;
@@ -18,153 +20,191 @@ class TaskPage extends StatefulWidget {
 class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
   TaskController get controller => widget.controller;
 
-  @override
-  void initState() {
-    super.initState();
-    controller.init(showSnackBar, widget.task, TabController(length: 2, vsync: this, initialIndex: 0));
+  pickIcon() async {
+    IconData? selectedIcon = await FlutterIconPicker.showIconPicker(context,
+        iconPackModes: [FlutterIconPicker.IconPack.material]);
+
+    if (selectedIcon != null) {
+      setState(() {
+        IconModel icon = IconModel.zero();
+        icon.codePoint = selectedIcon.codePoint;
+        icon.fontFamily = selectedIcon.fontFamily!;
+        controller.state.task!.icon = icon;
+      });
+      debugPrint('Picked Icon:  $selectedIcon');
+    }
   }
 
   @override
+  void initState() {
+    super.initState();
+    controller.init(showSnackBar, widget.task,
+        TabController(length: 2, vsync: this, initialIndex: 0));
+  }
+
+
+  @override
   Widget build(BuildContext context) {
-    List<Goal?> goalsWithEmptyOption = [null];
+    Set<Goal?> goalsWithEmptyOption = {null};
     goalsWithEmptyOption.addAll(controller.state.goalList);
     return Scaffold(
-        appBar: AppBar(
-          title: const Text('Nova Tarefa'),
-          centerTitle: true,
-        ),
+      appBar: AppBar(
+        title: const Text('Nova Tarefa'),
+        centerTitle: true,
+      ),
       body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 50),
-                  child: Form(
-                    key: controller.formKey,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: TextFormField(
-                            controller: controller.nameController,
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              labelText: 'Nome',
-                            ),
-                            keyboardType: TextInputType.text,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter some text';
-                              }
-                              return null;
-                            },
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 50),
+                child: Form(
+                  key: controller.formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            child: InkWell(
+                              onTap: pickIcon,
+                              child: Icon(
+                                  controller.state.task?.icon?.toIconData() ??
+                                      Icons.ac_unit,
+                                  size: 40,
+                                  key: ValueKey<IconData>(controller
+                                          .state.task?.icon
+                                          ?.toIconData() ??
+                                      Icons.ac_unit)),
+                            )),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TextFormField(
+                          controller: controller.nameController,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: 'Nome',
                           ),
+                          keyboardType: TextInputType.text,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter some text';
+                            }
+                            return null;
+                          },
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: TextFormField(
-                            controller: controller.descriptionController,
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              labelText: 'Descrição',
-                            ),
-                            keyboardType: TextInputType.text,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TextFormField(
+                          controller: controller.descriptionController,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: 'Descrição',
                           ),
+                          keyboardType: TextInputType.text,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Stack(
-                            alignment: Alignment.centerRight,
-                            children: [
-                              TextFormField(
-                                controller: controller.dateController,
-                                decoration: const InputDecoration(
-                                  border: OutlineInputBorder(),
-                                  labelText: 'Data',
-                                ),
-                                keyboardType: TextInputType.number,
-                                readOnly: true,
-                                onTap: () async {
-                                  await showDate();
-                                },
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Please enter some number';
-                                  }
-                                  return null;
-                                },
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Stack(
+                          alignment: Alignment.centerRight,
+                          children: [
+                            TextFormField(
+                              controller: controller.dateController,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                labelText: 'Data',
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.calendar_month),
-                                onPressed: () async {
-                                  await showDate();
-                                },
-                              )
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: TextFormField(
-                            controller: controller.timeController,
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              labelText: 'Tempo (Minutos)',
+                              keyboardType: TextInputType.number,
+                              readOnly: true,
+                              onTap: () async {
+                                await showDate();
+                              },
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter some number';
+                                }
+                                return null;
+                              },
                             ),
-                            keyboardType: TextInputType.number,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter some number';
-                              }
-                              return null;
-                            },
-                          ),
+                            IconButton(
+                              icon: const Icon(Icons.calendar_month),
+                              onPressed: () async {
+                                await showDate();
+                              },
+                            )
+                          ],
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: DropdownButtonFormField<Goal>(
-                            hint: const Text(''),
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.black38),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TextFormField(
+                          controller: controller.timeController,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: 'Duração (Minutos)',
+                          ),
+                          keyboardType: TextInputType.number,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter some number';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: DropdownButtonFormField<Goal>(
+                          hint: const Text(''),
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: Colors.black38),
+                            ),
+                            labelText: 'Meta',
+                          ),
+                          value: controller.state.task!.goal != null &&
+                              controller.state.goalList
+                                  .contains(controller.state.task!.goal)
+                              ? controller.state.task!.goal
+                              : null,
+                          onChanged: (Goal? newValue) {
+                            setState(() {
+                              controller.updateGoal(newValue);
+                            });
+                          },
+                          items: goalsWithEmptyOption
+                              .map<DropdownMenuItem<Goal>>((Goal? value) {
+                            return DropdownMenuItem<Goal>(
+                              value: value,
+                              child: Text(
+                                value?.name ?? '',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium!
+                                    .copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimary),
                               ),
-                              labelText: 'Meta',
-                            ),
-                            value: controller.state.task?.goal,
-                            onChanged: (Goal? newValue) {
-                              if (newValue != null ||
-                                  goalsWithEmptyOption.contains(null)) {
-                                controller.updateGoal(newValue);
-                              }
-                            },
-                            items: goalsWithEmptyOption
-                                .map<DropdownMenuItem<Goal>>((Goal? value) {
-                              return DropdownMenuItem<Goal>(
-                                value: value,
-                                child: Text(
-                                  value?.name ?? '',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium!
-                                      .copyWith(
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w700),
-                                ),
-                              );
-                            }).toList(),
-                            isExpanded: true,
-                          ),
+                            );
+                          }).toList(),
+                          isExpanded: true,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            )
-          ],
-        ),
+            ),
+          )
+        ],
+      ),
       bottomSheet: BottomSheet(
         onClosing: () {},
         builder: (context) {
@@ -180,16 +220,15 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                       onPressed: controller.isLoading
                           ? null
                           : () {
-                        if (controller.formKey.currentState!
-                            .validate()) {
-                          controller.saveTask(widget.task);
-                        }
-                      },
+                              if (controller.formKey.currentState!.validate()) {
+                                controller.saveTask(widget.task);
+                              }
+                            },
                       child: controller.isLoading
                           ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator())
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator())
                           : const Text('Salvar'),
                     ),
                   ),
@@ -232,13 +271,10 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
               selectedTime.hour,
               selectedTime.minute,
             );
-            final DateFormat formatter =
-            DateFormat('dd/MM/yyyy HH:mm:ss');
-            String formattedDate =
-            formatter.format(selectedDateTime);
-            controller.dateController.text =
-                formattedDate;
-                    }
+            final DateFormat formatter = DateFormat('dd/MM/yyyy HH:mm:ss');
+            String formattedDate = formatter.format(selectedDateTime);
+            controller.dateController.text = formattedDate;
+          }
         });
       }
     });

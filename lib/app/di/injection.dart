@@ -1,7 +1,8 @@
-import 'package:routines_app/app/di/service_locator.dart';
+import 'package:get_it/get_it.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/services/records_to_upload/i_records_to_upload.dart';
 import 'package:routines_app/app/domain/services/records_to_upload/records_to_upload.dart';
+import 'package:routines_app/app/pages/data/controller/data_controller.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/graph/controller/graph_controller.dart';
 import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
@@ -19,84 +20,108 @@ import 'package:routines_app/app/services/goal/goal_service.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/habit/habit_service.dart';
 import 'package:routines_app/app/services/habit/i_habit_service.dart';
+import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
+import 'package:routines_app/app/services/icon_model/icon_model_service.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 import 'package:routines_app/app/services/task/task_service.dart';
-
 import '../pages/login/controller/login_controller.dart';
+
+final GetIt locator = GetIt.instance;
 
 class Injection {
   static Future<void> setupLocator() async {
-    ServiceLocator()
-        .registerLazySingleton<LoginController>(() => LoginController());
-    ServiceLocator().registerLazySingleton<IDatabaseProvider>(() {
+    locator.registerLazySingleton<LoginController>(() => LoginController());
+
+    locator.registerLazySingleton<IDatabaseProvider>(() {
       return DatabaseProvider(
-          databaseInfo:
-              const DatabaseInfo(dbName: 'routines5.db', logStatements: true));
+        databaseInfo:
+            const DatabaseInfo(dbName: 'routines7.db', logStatements: true),
+      );
     });
-    ServiceLocator().registerLazySingleton<ITaskService>(() => TaskService(
-          databaseProvider: ServiceLocator().get<IDatabaseProvider>(),
+
+    locator.registerLazySingleton<ITaskService>(() => TaskService(
+          databaseProvider: locator<IDatabaseProvider>(),
         ));
-    ServiceLocator().registerLazySingleton<IGoalService>(() => GoalService(
-          databaseProvider: ServiceLocator().get<IDatabaseProvider>(),
+
+    locator.registerLazySingleton<IGoalService>(() => GoalService(
+          databaseProvider: locator<IDatabaseProvider>(),
         ));
-    ServiceLocator().registerLazySingleton<SplashController>(
+
+    locator.registerLazySingleton<SplashController>(
         () => const SplashController());
-    ServiceLocator().registerLazySingleton<TaskController>(() => TaskController(
-          taskService: ServiceLocator().get<ITaskService>(),
-          goalService: ServiceLocator().get<IGoalService>(),
+
+    locator.registerLazySingleton<IIconModelService>(
+        () => IconModelService(databaseProvider: locator<IDatabaseProvider>()));
+
+    locator.registerLazySingleton<TaskController>(() => TaskController(
+          taskService: locator<ITaskService>(),
+          goalService: locator<IGoalService>(),
+          iconService: locator<IIconModelService>(),
         ));
-    ServiceLocator().registerLazySingleton<GoalController>(() => GoalController(
-        goalService: ServiceLocator().get<IGoalService>(),
-        taskService: ServiceLocator().get<ITaskService>()));
-    ServiceLocator().registerLazySingleton<IHabitService>(() => HabitService(
-          databaseProvider: ServiceLocator().get<IDatabaseProvider>(),
+
+    locator.registerLazySingleton<GoalController>(() => GoalController(
+          goalService: locator<IGoalService>(),
+          taskService: locator<ITaskService>(),
+          iconService: locator<IIconModelService>(),
+          taskController: locator<TaskController>(),
         ));
-    ServiceLocator()
-        .registerLazySingleton<HabitController>(() => HabitController(
-              habitService: ServiceLocator().get<IHabitService>(),
-            ));
-    ServiceLocator()
-        .registerLazySingleton<GraphController>(() => GraphController(
-              taskService: ServiceLocator().get<ITaskService>(),
-            ));
-    ServiceLocator().registerLazySingleton(() => RoutineController(
-          taskService: ServiceLocator().get<ITaskService>(),
-          goalService: ServiceLocator().get<IGoalService>(),
-          habitService: ServiceLocator().get<IHabitService>(),
+
+    locator.registerLazySingleton<IHabitService>(() => HabitService(
+          databaseProvider: locator<IDatabaseProvider>(),
         ));
-    ServiceLocator().registerLazySingleton<IConnectivityService>(
-      () => ConnectivityPlusService(),
-    );
-    ServiceLocator().registerLazySingleton<SyncAvailabilityObservable>(
+
+    locator.registerLazySingleton<HabitController>(() => HabitController(
+          habitService: locator<IHabitService>(),
+          iconService: locator<IIconModelService>(),
+        ));
+
+    locator.registerLazySingleton<GraphController>(() => GraphController(
+          goalService: locator<IGoalService>(),
+          taskService: locator<ITaskService>(),
+        ));
+
+    locator.registerLazySingleton<RoutineController>(() => RoutineController(
+          taskService: locator<ITaskService>(),
+          goalService: locator<IGoalService>(),
+          habitService: locator<IHabitService>(),
+        ));
+
+    locator.registerLazySingleton<IConnectivityService>(
+        () => ConnectivityPlusService());
+
+    locator.registerLazySingleton<SyncAvailabilityObservable>(
         () => SyncAvailabilityObservable());
-    ServiceLocator().registerLazySingleton<IRecordsToUploadService>(
+
+    locator.registerLazySingleton<IRecordsToUploadService>(
         () => RecordsToUploadService(
-              taskService: ServiceLocator().get<ITaskService>(),
-              goalService: ServiceLocator().get<IGoalService>(),
-              habitService: ServiceLocator().get<IHabitService>(),
-              syncAvailabilityObservable:
-                  ServiceLocator().get<SyncAvailabilityObservable>(),
+              taskService: locator<ITaskService>(),
+              goalService: locator<IGoalService>(),
+              habitService: locator<IHabitService>(),
+              syncAvailabilityObservable: locator<SyncAvailabilityObservable>(),
             ));
-    ServiceLocator().registerLazySingleton<SyncController>(
-      () => SyncController(
-        syncAvailabilityObservable:
-            ServiceLocator().get<SyncAvailabilityObservable>(),
-        connectivityService: ServiceLocator().get<IConnectivityService>(),
-        goalService: ServiceLocator().get<IGoalService>(),
-        taskService: ServiceLocator().get<ITaskService>(),
-        habitService: ServiceLocator().get<IHabitService>(),
-      ),
-    );
-    ServiceLocator().registerLazySingleton<HomeController>(
-      () => HomeController(
-        recordsToUploadService: ServiceLocator().get<IRecordsToUploadService>(),
-        taskService: ServiceLocator().get<ITaskService>(),
-        taskController: ServiceLocator().get<TaskController>(),
-        goalController: ServiceLocator().get<GoalController>(),
-        habitController: ServiceLocator().get<HabitController>(),
-        graphController: ServiceLocator().get<GraphController>(),
-        routineController: ServiceLocator().get<RoutineController>(),
-      ),
-    );
+
+    locator.registerLazySingleton<SyncController>(() => SyncController(
+          syncAvailabilityObservable: locator<SyncAvailabilityObservable>(),
+          connectivityService: locator<IConnectivityService>(),
+          goalService: locator<IGoalService>(),
+          taskService: locator<ITaskService>(),
+          habitService: locator<IHabitService>(),
+        ));
+
+    locator.registerLazySingleton<HomeController>(() => HomeController(
+          recordsToUploadService: locator<IRecordsToUploadService>(),
+          taskService: locator<ITaskService>(),
+          taskController: locator<TaskController>(),
+          goalController: locator<GoalController>(),
+          habitController: locator<HabitController>(),
+          graphController: locator<GraphController>(),
+          routineController: locator<RoutineController>(),
+        ));
+
+    locator.registerLazySingleton<DataController>(() => DataController(
+          taskService: locator<ITaskService>(),
+          goalService: locator<IGoalService>(),
+          connectivityService: locator<IConnectivityService>(),
+        ));
   }
 }

@@ -29,16 +29,20 @@ class DataController extends Store<DataState> {
           DataState(data: []),
         );
 
+  get completeLoadData => state.data.every((element) => element.completed);
+
+  get errorLoadData => state.data.any((element) => element.error != null);
+
   void init() async {
     lastSync = DateTime.now();
     state.data.addAll([
       DataEntity(
-        label: '',
+        label: 'Tarefas',
         load: loadTask,
         completed: false,
       ),
       DataEntity(
-        label: '',
+        label: 'Metas',
         load: loadGoal,
         completed: false,
       ),
@@ -52,19 +56,17 @@ class DataController extends Store<DataState> {
     bool isOnline = await connectivityService.isOnline();
     if (!isOnline) {
       setError(NoConnectionError(), force: true);
-      return;
+      //return;
     }
     //final isValidToken = await authUseCase.refreshToken();
-    // if (!isValidToken) {
+    //if (!isValidToken) {
     //final result =
-    await Navigation.pushNamed(
-      '/login',
-    );
-    //     if (result != true) {
-    //     setError(UnauthenticatedError(), force: true);
-    //      return;
-    //    }
-    //   }
+    //await Navigation.pushNamed('/login');
+    // if (result != true) {
+    //   setError(UnauthenticatedError(), force: true);
+    //   return false;
+    // }
+    //}
     load();
   }
 
@@ -92,9 +94,9 @@ class DataController extends Store<DataState> {
   void loadGoal() async {
     final result = await goalService.syncDataFromOnlineToOffline();
     if (result.statusCode != 200) {
-      state.data[0] = state.data[0].copyWith(error: error.message);
+      state.data[1] = state.data[1].copyWith(error: error.message);
     } else {
-      state.data[0] = state.data[0].copyWith(completed: true);
+      state.data[1] = state.data[1].copyWith(completed: true);
     }
     update(state, force: true);
   }
@@ -115,6 +117,6 @@ class DataController extends Store<DataState> {
 
   void handleClose() async {
     //await localStorage.save(AppConstants.LOCAL_STORAGE_LAST_SYNC_KEY, lastSync);
-    //AppNavigation.pushReplacement(AppRoutes.initialRoute);
+    Navigation.pushReplacement('/home');
   }
 }

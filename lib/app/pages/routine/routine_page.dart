@@ -54,9 +54,22 @@ class _RoutinePageState extends State<RoutinePage> {
           ) : SfCalendar(
             view: CalendarView.week,
             specialRegions: regions,
+            timeSlotViewSettings: TimeSlotViewSettings(
+                numberOfDaysInView: 3
+            ),
           ),
         );
       },
+    );
+  }
+
+  void showEventTooltip(BuildContext context, String eventName) {
+    final scaffold = ScaffoldMessenger.of(context);
+    scaffold.showSnackBar(
+      SnackBar(
+        content: Text(eventName),
+        duration: Duration(seconds: 2),
+      ),
     );
   }
 

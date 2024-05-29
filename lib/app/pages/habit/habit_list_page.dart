@@ -1,4 +1,5 @@
 import 'package:badges/badges.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
@@ -20,46 +21,13 @@ class _HabitListPageState extends State<HabitListPage>
   @override
   void initState() {
     super.initState();
-    controller.init(showSnackBar, null, TabController(length: 2, vsync: this, initialIndex: 0));
+    controller.init(showSnackBar, null);
   }
 
   @override
   void dispose() {
-    controller.tabController.dispose();
     super.dispose();
   }
-
-  TabBar get _tabBar => TabBar(
-        labelColor: Colors.white,
-        indicatorColor: Theme.of(context).colorScheme.secondary,
-        controller: controller.tabController,
-        tabs: [
-          Tab(
-            icon: Badge(
-              position: BadgePosition.topEnd(top: -16, end: -20),
-              badgeContent: Text(
-                controller.state.currentHabits.length.toString(),
-                style: const TextStyle(color: Colors.white),
-              ),
-              showBadge: controller.state.currentHabits.isNotEmpty,
-              child: const Text('Em andamento'),
-            ),
-            height: 66.0,
-          ),
-          Tab(
-            icon: Badge(
-              position: BadgePosition.topEnd(top: -16, end: -20),
-              badgeContent: Text(
-                controller.state.endHabits.length.toString(),
-                style: const TextStyle(color: Colors.white),
-              ),
-              showBadge: controller.state.endHabits.isNotEmpty,
-              child: const Text('Finalizados'),
-            ),
-            height: 66.0,
-          ),
-        ],
-      );
 
   Widget build(BuildContext context) {
     return ScopedBuilder<HabitController, HabitState>.transition(
@@ -68,23 +36,14 @@ class _HabitListPageState extends State<HabitListPage>
         return Scaffold(
           body: Column(
             children: [
-              Material(
-                color: Theme.of(context).colorScheme.primary,
-                child: Container(
-                  constraints: BoxConstraints.expand(height: kToolbarHeight),
-                  child: _tabBar,
-                ),
-              ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {
                     controller.loadHabits();
                   },
-                  child: TabBarView(
-                    controller: controller.tabController,
-                    children: [
-                      listHabits(state.habits),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: listHabits(state.habits),
                   ),
                 ),
               ),
@@ -94,7 +53,13 @@ class _HabitListPageState extends State<HabitListPage>
             onPressed: () {
               controller.addHabit();
             },
-            child: const Icon(Icons.add),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0),
+            ),
+            child: Icon(Icons.add,
+                size: 30, color: Theme.of(context).colorScheme.onPrimary),
           ),
         );
       },
@@ -106,15 +71,17 @@ class _HabitListPageState extends State<HabitListPage>
       children: Habits.map((habit) {
         return GestureDetector(
           onTap: () {
-            controller.selectedHabit(
-                habit);
+            controller.selectedHabit(habit);
           },
           child: Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.0),
+            ),
             child: Row(
               children: [
                 Container(
                   width: 20,
-                  height: 100,
+                  height: 90,
                   decoration: BoxDecoration(
                     color: controller.getColor(habit),
                     borderRadius: const BorderRadius.only(
@@ -124,54 +91,74 @@ class _HabitListPageState extends State<HabitListPage>
                   ),
                 ),
                 Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Text(habit.name,
-                                  style: const TextStyle(fontSize: 20)),
-                            ),
-                            Text(habit.beginDate.toString()),
-                          ],
-                        ),
-                      ),
-                      /*Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      Row(
                         children: [
-                          IconButton(
-                              onPressed: () {},
-                              icon: Icon(Icons.access_time_outlined),
-                              iconSize: 25,
-                              color: Colors.green),
-                          if (habit.totalTasks != 0)
-                            Row(
-                              children: [
-                                Text(
-                                  '${habit.totalTasksDone}',
-                                  style: const TextStyle(
-                                      fontSize: 22, fontWeight: FontWeight.bold),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: Text(
-                                    '/${habit.totalTasks}',
-                                    style: const TextStyle(
-                                        fontSize: 28, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(left: 5.0, right: 5.0),
+                            child: Icon(
+                              Icons.ac_unit,
+                              size: 25,
                             ),
+                          ),
+                          Container(
+                            width: MediaQuery.of(context).size.width * 0.53,
+                            child: Text(
+                              habit.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.bold),
+                            ),
+                          ),
                         ],
-                      )*/
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 35.0),
+                        child: Text(DateFormat('dd/MM/yyyy HH:mm:ss')
+                            .format(habit.beginDate)),
+                      ),
                     ],
                   ),
                 ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Column(
+                      children: [
+                        Text('Sequência'),
+                        Row(
+                          children: [
+                            Text(
+                              habit.sequence.toString(),
+                              style: const TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            const Icon(
+                              Icons.local_fire_department,
+                              size: 16,
+                              color: Colors.orange,
+                            )
+                          ],
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: IconButton(
+                        onPressed: () {
+                          //controller.isDone(habit);
+                        },
+                        icon: const Icon(Icons.check_circle_outline),
+                        iconSize: 40,
+                        color: controller.getColor(habit),
+                      ),
+                    ),
+                  ],
+                )
               ],
             ),
           ),

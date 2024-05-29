@@ -1,8 +1,10 @@
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:intl/intl.dart';
+import 'package:routines_app/app/domain/entities/IconModel.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:flutter/material.dart' hide Badge;
+import 'package:flutter_iconpicker/flutter_iconpicker.dart'
+as FlutterIconPicker;
 
 class GoalPage extends StatefulWidget {
   final GoalController controller;
@@ -16,6 +18,21 @@ class GoalPage extends StatefulWidget {
 
 class _GoalPageState extends State<GoalPage> with TickerProviderStateMixin {
   GoalController get controller => widget.controller;
+
+  pickIcon() async {
+    IconData? selectedIcon = await FlutterIconPicker.showIconPicker(context,
+        iconPackModes: [FlutterIconPicker.IconPack.material]);
+
+    if (selectedIcon != null ) {
+      setState(() {
+        IconModel icon = IconModel.zero();
+        icon.codePoint = selectedIcon.codePoint;
+        icon.fontFamily = selectedIcon.fontFamily!;
+        controller.state.goal!.icon = icon;
+      });
+      debugPrint('Picked Icon:  $selectedIcon');
+    }
+  }
 
   @override
   void initState() {
@@ -42,6 +59,16 @@ class _GoalPageState extends State<GoalPage> with TickerProviderStateMixin {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            child: InkWell(
+                              onTap: pickIcon,
+                              child: Icon(controller.state.goal?.icon?.toIconData() ?? Icons.ac_unit, size: 40,
+                                  key: ValueKey<IconData>(controller.state.goal?.icon?.toIconData() ?? Icons.ac_unit)),
+                            )),
+                      ),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: TextFormField(
@@ -82,6 +109,10 @@ class _GoalPageState extends State<GoalPage> with TickerProviderStateMixin {
                                 labelText: 'Prazo',
                               ),
                               keyboardType: TextInputType.number,
+                              readOnly: true,
+                              onTap: () async {
+                                await showDate();
+                              },
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please enter some date';
@@ -92,21 +123,7 @@ class _GoalPageState extends State<GoalPage> with TickerProviderStateMixin {
                             IconButton(
                               icon: const Icon(Icons.calendar_month),
                               onPressed: () async {
-                                final date = await showDatePicker(
-                                  context: context,
-                                  initialDate: DateTime.now(),
-                                  firstDate: DateTime.now(),
-                                  lastDate: DateTime.now().add(
-                                    const Duration(days: 365),
-                                  ),
-                                );
-                                final DateFormat formatter =
-                                    DateFormat('dd/MM/yyyy HH:mm:ss');
-                                if (date != null) {
-                                  String formattedDate = formatter.format(date);
-                                  controller.deadlineController.text =
-                                      formattedDate;
-                                }
+                                await showDate();
                               },
                             )
                           ],
@@ -155,6 +172,26 @@ class _GoalPageState extends State<GoalPage> with TickerProviderStateMixin {
         },
       ),
     );
+  }
+
+  Future<void> showDate() async {
+    showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(
+        const Duration(days: 365),
+      ),
+    ).then((selectedDate) {
+      if (selectedDate != null) {
+        final DateFormat formatter =
+        DateFormat('dd/MM/yyyy');
+        String formattedDate =
+        formatter.format(selectedDate);
+        controller.deadlineController.text =
+            formattedDate;
+      }
+    });
   }
 
   void showSnackBar(String message) {

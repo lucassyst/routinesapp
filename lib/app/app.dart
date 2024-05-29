@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:routines_app/app/domain/theme/app_theme.dart';
 import 'package:routines_app/app/routes/app_routes.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 
@@ -21,6 +22,8 @@ class _AppState extends State<App> {
       debugShowCheckedModeBanner: false,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       navigatorKey: Navigation.navigatorKey,
+      theme: AppTheme.light(),
+      themeMode: ThemeMode.system,
     );
   }
 }

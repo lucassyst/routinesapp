@@ -3,7 +3,9 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:intl/intl.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
+import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
+import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 
@@ -26,6 +28,8 @@ class GoalState {
 class GoalController extends Store<GoalState> {
   final IGoalService goalService;
   final ITaskService taskService;
+  final TaskController taskController;
+  final IIconModelService iconService;
   late TabController tabController;
   TextEditingController descriptionController = TextEditingController();
   TextEditingController deadlineController = TextEditingController();
@@ -33,9 +37,15 @@ class GoalController extends Store<GoalState> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   late Function(String message) showSnackBar;
 
-  GoalController({required this.goalService, required this.taskService}) : super(GoalState());
+  GoalController(
+      {required this.goalService,
+      required this.taskService,
+      required this.iconService,
+      required this.taskController})
+      : super(GoalState());
 
-  void init(Function(String message) showSnackBar, Goal? goal, TabController tabController) async {
+  void init(Function(String message) showSnackBar, Goal? goal,
+      TabController tabController) async {
     this.tabController = tabController;
     this.showSnackBar = showSnackBar;
     state.goal = goal;
@@ -64,16 +74,24 @@ class GoalController extends Store<GoalState> {
       });
     }
     state.goals = data;
+    update(state, force: true);
   }
 
   void loadCurrentGoals() {
-    state.currentGoals = state.goals.where((element) => element.totalTasksDone < element.totalTasks).toList();
-    state.currentGoals.addAll(state.goals.where((element) => element.totalTasks == 0).toList());
+    state.currentGoals = state.goals
+        .where((element) => element.totalTasksDone < element.totalTasks)
+        .toList();
+    state.currentGoals.addAll(
+        state.goals.where((element) => element.totalTasks == 0).toList());
     update(state, force: true);
   }
 
   void loadEndGoals() {
-    state.endGoals = state.goals.where((element) => element.totalTasksDone == element.totalTasks && element.totalTasks != 0).toList();
+    state.endGoals = state.goals
+        .where((element) =>
+            element.totalTasksDone == element.totalTasks &&
+            element.totalTasks != 0)
+        .toList();
     update(state, force: true);
   }
 
@@ -91,11 +109,13 @@ class GoalController extends Store<GoalState> {
   void saveGoal(Goal goal) async {
     state.isLoading = true;
     goal.description = descriptionController.text;
-    goal.name = nameController.text;
+    goal.name = nameController.text.substring(0, 1).toUpperCase() +
+        nameController.text.substring(1);
     goal.deadline = deadlineController.text != ''
-        ? DateFormat('dd/MM/yyyy HH:mm:ss').parse(deadlineController.text)
+        ? DateFormat('dd/MM/yyyy').parse(deadlineController.text)
         : DateTime.now();
     goal.isSync = false;
+    await iconService.save(goal.icon!);
     final data = await goalService.save(goal);
     if (data) {
       resetFields();
@@ -104,17 +124,33 @@ class GoalController extends Store<GoalState> {
       showSnackBar('salvou');
       state.isLoading = false;
       Navigation.pop();
-      //loadGoals();
       return;
     }
     showSnackBar('nao salvou');
     state.isLoading = false;
   }
 
+  void deleteGoal(Goal goal) async {
+    state.isLoading = true;
+    goal.isActive = false;
+    final data = await goalService.update(goal);
+    if (data) {
+      await findGoals();
+      loadGoals();
+      showSnackBar('deletou');
+      state.isLoading = false;
+      return;
+    }
+    showSnackBar('nao deletou');
+    state.isLoading = false;
+  }
+
   selectedGoal(Goal goal) {
     descriptionController = TextEditingController(text: goal.description);
     deadlineController = TextEditingController(
-        text: goal.deadline != null ? DateFormat('dd/MM/yyyy HH:mm:ss').format(goal.deadline!) : '');
+        text: goal.deadline != null
+            ? DateFormat('dd/MM/yyyy').format(goal.deadline!)
+            : '');
     nameController = TextEditingController(text: goal.name);
     Navigation.pushNamed('/goal', arguments: goal);
   }
@@ -128,7 +164,9 @@ class GoalController extends Store<GoalState> {
   }
 
   Color getColor(Goal goal) {
-    int minutes = goal.deadline != null ? goal.deadline!.difference(DateTime.now()).inMinutes : 0;
+    int minutes = goal.deadline != null
+        ? goal.deadline!.difference(DateTime.now()).inMinutes
+        : 0;
     if (minutes < 0) {
       return Colors.red;
     }

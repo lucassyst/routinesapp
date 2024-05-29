@@ -3,6 +3,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/errors/network_error.dart';
 import 'package:routines_app/app/domain/errors/unauthenticated.dart';
 import 'package:routines_app/app/domain/localization/localization.dart';
+import 'package:routines_app/app/domain/widgets/elevated_button/elevated_button_widget.dart';
 import 'package:routines_app/app/domain/widgets/no_internet/no_internet_widget.dart';
 import 'package:routines_app/app/domain/widgets/unauthenticated/unauthenticated_widget.dart';
 import 'package:routines_app/app/pages/data/controller/data_controller.dart';
@@ -23,6 +24,12 @@ class _DataPageState extends State<DataPage> {
   void initState() {
     super.initState();
     store.init();
+  }
+
+  @override
+  void dispose() {
+    store.state.data.clear();
+    super.dispose();
   }
 
   @override
@@ -48,7 +55,7 @@ class _DataPageState extends State<DataPage> {
             appBar: AppBar(
               centerTitle: true,
               title: Text(
-                'titles.data'.translate(),
+                'Atualização de Dados',
               ),
             ),
             body: SafeArea(
@@ -63,7 +70,7 @@ class _DataPageState extends State<DataPage> {
                             padding: const EdgeInsets.all(16.0),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(4),
-                              color: Theme.of(context).cardColor,
+                              color: Theme.of(context).colorScheme.secondary,
                               boxShadow: [
                                 BoxShadow(
                                   color: Theme.of(context).shadowColor,
@@ -98,7 +105,7 @@ class _DataPageState extends State<DataPage> {
                                                   ? Icon(Icons.check,
                                                       color: Theme.of(context)
                                                           .colorScheme
-                                                          .primary)
+                                                          .onPrimary)
                                                   : const SizedBox(
                                                       width: 20,
                                                       height: 20,
@@ -161,20 +168,20 @@ class _DataPageState extends State<DataPage> {
   }
 
   getBottomButton() {
-    /*if (store.errorLoadData) {
+    if (store.errorLoadData) {
       return ElevatedButtonWidget(
         onPressed: store.tryOnlyErrorData,
-        label: 'labels.try_again'.translate(),
+        label: 'Tente novamente',
         withPadding: false,
       );
     }
     if (store.completeLoadData) {
       return ElevatedButtonWidget(
         onPressed: store.handleClose,
-        label: 'labels.close'.translate(),
+        label: 'Fechar',
         withPadding: false,
       );
-    }*/
+    }
     return const SizedBox();
   }
 }

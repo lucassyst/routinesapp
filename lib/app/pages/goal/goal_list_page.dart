@@ -1,6 +1,8 @@
 import 'package:badges/badges.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
+import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:flutter/material.dart' hide Badge;
 
@@ -16,6 +18,7 @@ class GoalListPage extends StatefulWidget {
 class _GoalListPageState extends State<GoalListPage>
     with TickerProviderStateMixin {
   GoalController get controller => widget.controller;
+  late BuildContext dialogContext;
 
   @override
   void initState() {
@@ -38,6 +41,7 @@ class _GoalListPageState extends State<GoalListPage>
   TabBar get _tabBar => TabBar(
         labelColor: Colors.white,
         indicatorColor: Theme.of(context).colorScheme.secondary,
+        indicatorSize: TabBarIndicatorSize.tab,
         controller: controller.tabController,
         tabs: [
           Tab(
@@ -86,12 +90,15 @@ class _GoalListPageState extends State<GoalListPage>
                   onRefresh: () async {
                     controller.loadByTab();
                   },
-                  child: TabBarView(
-                    controller: controller.tabController,
-                    children: [
-                      listGoals(state.currentGoals),
-                      listGoals(state.endGoals),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: TabBarView(
+                      controller: controller.tabController,
+                      children: [
+                        listGoals(state.currentGoals),
+                        listGoals(state.endGoals),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -101,7 +108,13 @@ class _GoalListPageState extends State<GoalListPage>
             onPressed: () {
               controller.addGoal();
             },
-            child: const Icon(Icons.add),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28.0),
+            ),
+            child: Icon(Icons.add,
+                size: 30, color: Theme.of(context).colorScheme.onPrimary),
           ),
         );
       },
@@ -113,15 +126,20 @@ class _GoalListPageState extends State<GoalListPage>
       children: Goals.map((goal) {
         return GestureDetector(
           onTap: () {
-            controller.selectedGoal(
-                goal);
+            controller.selectedGoal(goal);
+          },
+          onLongPress: () {
+            showConfirmDeleteModal(goal);
           },
           child: Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.0),
+            ),
             child: Row(
               children: [
                 Container(
                   width: 20,
-                  height: 100,
+                  height: 90,
                   decoration: BoxDecoration(
                     color: controller.getColor(goal),
                     borderRadius: const BorderRadius.only(
@@ -131,54 +149,72 @@ class _GoalListPageState extends State<GoalListPage>
                   ),
                 ),
                 Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Text(goal.name,
-                                  style: const TextStyle(fontSize: 20)),
-                            ),
-                            Text(goal.deadline.toString()),
-                          ],
-                        ),
-                      ),
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          IconButton(
-                              onPressed: () {},
-                              icon: Icon(Icons.access_time_outlined),
-                              iconSize: 25,
-                              color: Colors.green),
-                          if (goal.totalTasks != 0)
-                            Row(
-                              children: [
-                                Text(
-                                  '${goal.totalTasksDone}',
-                                  style: const TextStyle(
-                                      fontSize: 22, fontWeight: FontWeight.bold),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: Text(
-                                    '/${goal.totalTasks}',
-                                    style: const TextStyle(
-                                        fontSize: 28, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
+                          Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 5.0, right: 5.0),
+                              child: Icon(
+                                  goal.icon?.toIconData() ?? Icons.ac_unit,
+                                  size: 25)),
+                          Container(
+                            width: MediaQuery.of(context).size.width * 0.53,
+                            child: Text(
+                              goal.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.bold),
                             ),
+                          ),
                         ],
-                      )
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 35.0),
+                        child: Text(
+                            DateFormat('dd/MM/yyyy').format(goal.deadline!)),
+                      ),
                     ],
                   ),
                 ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (goal.totalTasks != 0)
+                      Column(
+                        children: [
+                          Text('Tarefas'),
+                          Row(
+                            children: [
+                              Text(
+                                '${goal.totalTasksDone}',
+                                style: const TextStyle(
+                                    fontSize: 20, fontWeight: FontWeight.bold),
+                              ),
+                              Text(
+                                '/${goal.totalTasks}',
+                                style: const TextStyle(
+                                    fontSize: 24, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: IconButton(
+                          onPressed: () {
+                            controller.taskController.addTask(goal);
+                          },
+                          icon: Icon(Icons.add_task_outlined),
+                          iconSize: 40,
+                          color: controller.getColor(goal)),
+                    ),
+                  ],
+                )
               ],
             ),
           ),
@@ -193,5 +229,61 @@ class _GoalListPageState extends State<GoalListPage>
         content: Text(message),
       ),
     );
+  }
+
+  showConfirmDeleteModal(Goal goal) {
+    blurredDialogWidget(
+        contentPadding: const EdgeInsets.all(0),
+        child: SizedBox(
+          height: 120,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  const Icon(Icons.warning_amber_rounded,
+                      color: Colors.orange, size: 32),
+                  const SizedBox(height: 15),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 15),
+                    child: Text(
+                      'Deseja remover este item?',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            child: Text(
+              'NÃO',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              controller.deleteGoal(goal);
+            },
+            child: Text(
+              'SIM',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+        context: context,
+        getDialogContext: (c) => dialogContext = c);
   }
 }

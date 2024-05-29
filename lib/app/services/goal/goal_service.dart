@@ -25,6 +25,15 @@ class GoalService implements IGoalService {
     }
   }
 
+  Future<bool> update(Goal goal) async {
+    try {
+      await databaseProvider.getDAO<GoalDAO>().updateGoal(goal);
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
   @override
   Future<Goal?> findByUuid(String uuid) async {
     try {
@@ -67,7 +76,7 @@ class GoalService implements IGoalService {
 
   Future<void> markAsSynced(List<Goal> data) async {
     for (final item in data) {
-      await databaseProvider.getDAO<GoalDAO>().markAsSynced(item);
+      await databaseProvider.getDAO<GoalDAO>().updateGoal(item);
     }
   }
 
@@ -107,9 +116,12 @@ class GoalService implements IGoalService {
   @override
   Future<ReturnData> syncDataFromOnlineToOffline() async {
     try {
-      var result = await findAllRemote();
-      List<Goal> updatedResult = List.from(result.data);
-      if (result.data.isNotEmpty) {
+      var response = await findAllRemote();
+      List<Goal> updatedResult = [];
+      for (var goalMap in response.data['data']['listAllGoals']) {
+        updatedResult.add(Goal.fromMap(goalMap));
+      }
+      if (updatedResult.isNotEmpty) {
         final deSync = await findAllDeSync();
         await deleteAllLocal();
         if(deSync.isNotEmpty){

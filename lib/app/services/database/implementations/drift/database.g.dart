@@ -3,6 +3,267 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
+class $IconTableTable extends IconTable
+    with TableInfo<$IconTableTable, IconTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IconTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uuidMeta = const VerificationMeta('uuid');
+  @override
+  late final GeneratedColumn<String> uuid = GeneratedColumn<String>(
+      'UUID', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'ID', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _codePointMeta =
+      const VerificationMeta('codePoint');
+  @override
+  late final GeneratedColumn<int> codePoint = GeneratedColumn<int>(
+      'CODE_POINT', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _fontFamilyMeta =
+      const VerificationMeta('fontFamily');
+  @override
+  late final GeneratedColumn<String> fontFamily = GeneratedColumn<String>(
+      'FONT_FAMILY', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [uuid, id, codePoint, fontFamily];
+  @override
+  String get aliasedName => _alias ?? 'ICON';
+  @override
+  String get actualTableName => 'ICON';
+  @override
+  VerificationContext validateIntegrity(Insertable<IconTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('UUID')) {
+      context.handle(
+          _uuidMeta, uuid.isAcceptableOrUnknown(data['UUID']!, _uuidMeta));
+    } else if (isInserting) {
+      context.missing(_uuidMeta);
+    }
+    if (data.containsKey('ID')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['ID']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('CODE_POINT')) {
+      context.handle(_codePointMeta,
+          codePoint.isAcceptableOrUnknown(data['CODE_POINT']!, _codePointMeta));
+    } else if (isInserting) {
+      context.missing(_codePointMeta);
+    }
+    if (data.containsKey('FONT_FAMILY')) {
+      context.handle(
+          _fontFamilyMeta,
+          fontFamily.isAcceptableOrUnknown(
+              data['FONT_FAMILY']!, _fontFamilyMeta));
+    } else if (isInserting) {
+      context.missing(_fontFamilyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  IconTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IconTableData(
+      uuid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}UUID'])!,
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}ID'])!,
+      codePoint: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}CODE_POINT'])!,
+      fontFamily: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}FONT_FAMILY'])!,
+    );
+  }
+
+  @override
+  $IconTableTable createAlias(String alias) {
+    return $IconTableTable(attachedDatabase, alias);
+  }
+}
+
+class IconTableData extends DataClass implements Insertable<IconTableData> {
+  final String uuid;
+  final int id;
+  final int codePoint;
+  final String fontFamily;
+  const IconTableData(
+      {required this.uuid,
+      required this.id,
+      required this.codePoint,
+      required this.fontFamily});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['UUID'] = Variable<String>(uuid);
+    map['ID'] = Variable<int>(id);
+    map['CODE_POINT'] = Variable<int>(codePoint);
+    map['FONT_FAMILY'] = Variable<String>(fontFamily);
+    return map;
+  }
+
+  IconTableCompanion toCompanion(bool nullToAbsent) {
+    return IconTableCompanion(
+      uuid: Value(uuid),
+      id: Value(id),
+      codePoint: Value(codePoint),
+      fontFamily: Value(fontFamily),
+    );
+  }
+
+  factory IconTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IconTableData(
+      uuid: serializer.fromJson<String>(json['uuid']),
+      id: serializer.fromJson<int>(json['id']),
+      codePoint: serializer.fromJson<int>(json['codePoint']),
+      fontFamily: serializer.fromJson<String>(json['fontFamily']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uuid': serializer.toJson<String>(uuid),
+      'id': serializer.toJson<int>(id),
+      'codePoint': serializer.toJson<int>(codePoint),
+      'fontFamily': serializer.toJson<String>(fontFamily),
+    };
+  }
+
+  IconTableData copyWith(
+          {String? uuid, int? id, int? codePoint, String? fontFamily}) =>
+      IconTableData(
+        uuid: uuid ?? this.uuid,
+        id: id ?? this.id,
+        codePoint: codePoint ?? this.codePoint,
+        fontFamily: fontFamily ?? this.fontFamily,
+      );
+  @override
+  String toString() {
+    return (StringBuffer('IconTableData(')
+          ..write('uuid: $uuid, ')
+          ..write('id: $id, ')
+          ..write('codePoint: $codePoint, ')
+          ..write('fontFamily: $fontFamily')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uuid, id, codePoint, fontFamily);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IconTableData &&
+          other.uuid == this.uuid &&
+          other.id == this.id &&
+          other.codePoint == this.codePoint &&
+          other.fontFamily == this.fontFamily);
+}
+
+class IconTableCompanion extends UpdateCompanion<IconTableData> {
+  final Value<String> uuid;
+  final Value<int> id;
+  final Value<int> codePoint;
+  final Value<String> fontFamily;
+  final Value<int> rowid;
+  const IconTableCompanion({
+    this.uuid = const Value.absent(),
+    this.id = const Value.absent(),
+    this.codePoint = const Value.absent(),
+    this.fontFamily = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IconTableCompanion.insert({
+    required String uuid,
+    required int id,
+    required int codePoint,
+    required String fontFamily,
+    this.rowid = const Value.absent(),
+  })  : uuid = Value(uuid),
+        id = Value(id),
+        codePoint = Value(codePoint),
+        fontFamily = Value(fontFamily);
+  static Insertable<IconTableData> custom({
+    Expression<String>? uuid,
+    Expression<int>? id,
+    Expression<int>? codePoint,
+    Expression<String>? fontFamily,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uuid != null) 'UUID': uuid,
+      if (id != null) 'ID': id,
+      if (codePoint != null) 'CODE_POINT': codePoint,
+      if (fontFamily != null) 'FONT_FAMILY': fontFamily,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IconTableCompanion copyWith(
+      {Value<String>? uuid,
+      Value<int>? id,
+      Value<int>? codePoint,
+      Value<String>? fontFamily,
+      Value<int>? rowid}) {
+    return IconTableCompanion(
+      uuid: uuid ?? this.uuid,
+      id: id ?? this.id,
+      codePoint: codePoint ?? this.codePoint,
+      fontFamily: fontFamily ?? this.fontFamily,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uuid.present) {
+      map['UUID'] = Variable<String>(uuid.value);
+    }
+    if (id.present) {
+      map['ID'] = Variable<int>(id.value);
+    }
+    if (codePoint.present) {
+      map['CODE_POINT'] = Variable<int>(codePoint.value);
+    }
+    if (fontFamily.present) {
+      map['FONT_FAMILY'] = Variable<String>(fontFamily.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IconTableCompanion(')
+          ..write('uuid: $uuid, ')
+          ..write('id: $id, ')
+          ..write('codePoint: $codePoint, ')
+          ..write('fontFamily: $fontFamily, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $GoalTableTable extends GoalTable
     with TableInfo<$GoalTableTable, GoalTableData> {
   @override
@@ -45,9 +306,30 @@ class $GoalTableTable extends GoalTable
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive =
+      GeneratedColumn<bool>('IS_ACTIVE', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintsDependsOnDialect({
+            SqlDialect.sqlite: 'CHECK ("IS_ACTIVE" IN (0, 1))',
+            SqlDialect.mysql: '',
+            SqlDialect.postgres: '',
+          }));
+  static const VerificationMeta _iconUuidMeta =
+      const VerificationMeta('iconUuid');
+  @override
+  late final GeneratedColumn<String> iconUuid = GeneratedColumn<String>(
+      'ICON_UUID', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES ICON (UUID)'));
   @override
   List<GeneratedColumn> get $columns =>
-      [uuid, id, name, description, deadline, sync];
+      [uuid, id, name, description, deadline, sync, isActive, iconUuid];
   @override
   String get aliasedName => _alias ?? 'GOAL';
   @override
@@ -92,6 +374,16 @@ class $GoalTableTable extends GoalTable
       context.handle(_syncMeta,
           sync.isAcceptableOrUnknown(data['SYNCHRONIZED']!, _syncMeta));
     }
+    if (data.containsKey('IS_ACTIVE')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['IS_ACTIVE']!, _isActiveMeta));
+    } else if (isInserting) {
+      context.missing(_isActiveMeta);
+    }
+    if (data.containsKey('ICON_UUID')) {
+      context.handle(_iconUuidMeta,
+          iconUuid.isAcceptableOrUnknown(data['ICON_UUID']!, _iconUuidMeta));
+    }
     return context;
   }
 
@@ -113,6 +405,10 @@ class $GoalTableTable extends GoalTable
           .read(DriftSqlType.string, data['${effectivePrefix}DEADLINE'])!,
       sync: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}SYNCHRONIZED'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}IS_ACTIVE'])!,
+      iconUuid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ICON_UUID']),
     );
   }
 
@@ -129,13 +425,17 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
   final String description;
   final String deadline;
   final int sync;
+  final bool isActive;
+  final String? iconUuid;
   const GoalTableData(
       {required this.uuid,
       required this.id,
       required this.name,
       required this.description,
       required this.deadline,
-      required this.sync});
+      required this.sync,
+      required this.isActive,
+      this.iconUuid});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -145,6 +445,10 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
     map['DESCRIPTION'] = Variable<String>(description);
     map['DEADLINE'] = Variable<String>(deadline);
     map['SYNCHRONIZED'] = Variable<int>(sync);
+    map['IS_ACTIVE'] = Variable<bool>(isActive);
+    if (!nullToAbsent || iconUuid != null) {
+      map['ICON_UUID'] = Variable<String>(iconUuid);
+    }
     return map;
   }
 
@@ -156,6 +460,10 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
       description: Value(description),
       deadline: Value(deadline),
       sync: Value(sync),
+      isActive: Value(isActive),
+      iconUuid: iconUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconUuid),
     );
   }
 
@@ -169,6 +477,8 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
       description: serializer.fromJson<String>(json['description']),
       deadline: serializer.fromJson<String>(json['deadline']),
       sync: serializer.fromJson<int>(json['sync']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      iconUuid: serializer.fromJson<String?>(json['iconUuid']),
     );
   }
   @override
@@ -181,6 +491,8 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
       'description': serializer.toJson<String>(description),
       'deadline': serializer.toJson<String>(deadline),
       'sync': serializer.toJson<int>(sync),
+      'isActive': serializer.toJson<bool>(isActive),
+      'iconUuid': serializer.toJson<String?>(iconUuid),
     };
   }
 
@@ -190,7 +502,9 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
           String? name,
           String? description,
           String? deadline,
-          int? sync}) =>
+          int? sync,
+          bool? isActive,
+          Value<String?> iconUuid = const Value.absent()}) =>
       GoalTableData(
         uuid: uuid ?? this.uuid,
         id: id ?? this.id,
@@ -198,6 +512,8 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
         description: description ?? this.description,
         deadline: deadline ?? this.deadline,
         sync: sync ?? this.sync,
+        isActive: isActive ?? this.isActive,
+        iconUuid: iconUuid.present ? iconUuid.value : this.iconUuid,
       );
   @override
   String toString() {
@@ -207,13 +523,16 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('deadline: $deadline, ')
-          ..write('sync: $sync')
+          ..write('sync: $sync, ')
+          ..write('isActive: $isActive, ')
+          ..write('iconUuid: $iconUuid')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(uuid, id, name, description, deadline, sync);
+  int get hashCode => Object.hash(
+      uuid, id, name, description, deadline, sync, isActive, iconUuid);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -223,7 +542,9 @@ class GoalTableData extends DataClass implements Insertable<GoalTableData> {
           other.name == this.name &&
           other.description == this.description &&
           other.deadline == this.deadline &&
-          other.sync == this.sync);
+          other.sync == this.sync &&
+          other.isActive == this.isActive &&
+          other.iconUuid == this.iconUuid);
 }
 
 class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
@@ -233,6 +554,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
   final Value<String> description;
   final Value<String> deadline;
   final Value<int> sync;
+  final Value<bool> isActive;
+  final Value<String?> iconUuid;
   final Value<int> rowid;
   const GoalTableCompanion({
     this.uuid = const Value.absent(),
@@ -241,6 +564,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     this.description = const Value.absent(),
     this.deadline = const Value.absent(),
     this.sync = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.iconUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GoalTableCompanion.insert({
@@ -250,12 +575,15 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     required String description,
     required String deadline,
     this.sync = const Value.absent(),
+    required bool isActive,
+    this.iconUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : uuid = Value(uuid),
         id = Value(id),
         name = Value(name),
         description = Value(description),
-        deadline = Value(deadline);
+        deadline = Value(deadline),
+        isActive = Value(isActive);
   static Insertable<GoalTableData> custom({
     Expression<String>? uuid,
     Expression<int>? id,
@@ -263,6 +591,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     Expression<String>? description,
     Expression<String>? deadline,
     Expression<int>? sync,
+    Expression<bool>? isActive,
+    Expression<String>? iconUuid,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -272,6 +602,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       if (description != null) 'DESCRIPTION': description,
       if (deadline != null) 'DEADLINE': deadline,
       if (sync != null) 'SYNCHRONIZED': sync,
+      if (isActive != null) 'IS_ACTIVE': isActive,
+      if (iconUuid != null) 'ICON_UUID': iconUuid,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -283,6 +615,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       Value<String>? description,
       Value<String>? deadline,
       Value<int>? sync,
+      Value<bool>? isActive,
+      Value<String?>? iconUuid,
       Value<int>? rowid}) {
     return GoalTableCompanion(
       uuid: uuid ?? this.uuid,
@@ -291,6 +625,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
       description: description ?? this.description,
       deadline: deadline ?? this.deadline,
       sync: sync ?? this.sync,
+      isActive: isActive ?? this.isActive,
+      iconUuid: iconUuid ?? this.iconUuid,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -316,6 +652,12 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
     if (sync.present) {
       map['SYNCHRONIZED'] = Variable<int>(sync.value);
     }
+    if (isActive.present) {
+      map['IS_ACTIVE'] = Variable<bool>(isActive.value);
+    }
+    if (iconUuid.present) {
+      map['ICON_UUID'] = Variable<String>(iconUuid.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -331,6 +673,8 @@ class GoalTableCompanion extends UpdateCompanion<GoalTableData> {
           ..write('description: $description, ')
           ..write('deadline: $deadline, ')
           ..write('sync: $sync, ')
+          ..write('isActive: $isActive, ')
+          ..write('iconUuid: $iconUuid, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -407,6 +751,18 @@ class $TaskTableTable extends TaskTable
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive =
+      GeneratedColumn<bool>('IS_ACTIVE', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintsDependsOnDialect({
+            SqlDialect.sqlite: 'CHECK ("IS_ACTIVE" IN (0, 1))',
+            SqlDialect.mysql: '',
+            SqlDialect.postgres: '',
+          }));
   static const VerificationMeta _goalUuidMeta =
       const VerificationMeta('goalUuid');
   @override
@@ -416,6 +772,15 @@ class $TaskTableTable extends TaskTable
       requiredDuringInsert: false,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES GOAL (UUID)'));
+  static const VerificationMeta _iconUuidMeta =
+      const VerificationMeta('iconUuid');
+  @override
+  late final GeneratedColumn<String> iconUuid = GeneratedColumn<String>(
+      'ICON_UUID', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES ICON (UUID)'));
   @override
   List<GeneratedColumn> get $columns => [
         uuid,
@@ -428,7 +793,9 @@ class $TaskTableTable extends TaskTable
         isDone,
         name,
         sync,
-        goalUuid
+        isActive,
+        goalUuid,
+        iconUuid
       ];
   @override
   String get aliasedName => _alias ?? 'TASK';
@@ -504,9 +871,19 @@ class $TaskTableTable extends TaskTable
       context.handle(_syncMeta,
           sync.isAcceptableOrUnknown(data['SYNCHRONIZED']!, _syncMeta));
     }
+    if (data.containsKey('IS_ACTIVE')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['IS_ACTIVE']!, _isActiveMeta));
+    } else if (isInserting) {
+      context.missing(_isActiveMeta);
+    }
     if (data.containsKey('GOAL_UUID')) {
       context.handle(_goalUuidMeta,
           goalUuid.isAcceptableOrUnknown(data['GOAL_UUID']!, _goalUuidMeta));
+    }
+    if (data.containsKey('ICON_UUID')) {
+      context.handle(_iconUuidMeta,
+          iconUuid.isAcceptableOrUnknown(data['ICON_UUID']!, _iconUuidMeta));
     }
     return context;
   }
@@ -537,8 +914,12 @@ class $TaskTableTable extends TaskTable
           .read(DriftSqlType.string, data['${effectivePrefix}NAME'])!,
       sync: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}SYNCHRONIZED'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}IS_ACTIVE'])!,
       goalUuid: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}GOAL_UUID']),
+      iconUuid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ICON_UUID']),
     );
   }
 
@@ -559,7 +940,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
   final bool isDone;
   final String name;
   final int sync;
+  final bool isActive;
   final String? goalUuid;
+  final String? iconUuid;
   const TaskTableData(
       {required this.uuid,
       required this.id,
@@ -571,7 +954,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       required this.isDone,
       required this.name,
       required this.sync,
-      this.goalUuid});
+      required this.isActive,
+      this.goalUuid,
+      this.iconUuid});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -585,8 +970,12 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     map['DONE'] = Variable<bool>(isDone);
     map['NAME'] = Variable<String>(name);
     map['SYNCHRONIZED'] = Variable<int>(sync);
+    map['IS_ACTIVE'] = Variable<bool>(isActive);
     if (!nullToAbsent || goalUuid != null) {
       map['GOAL_UUID'] = Variable<String>(goalUuid);
+    }
+    if (!nullToAbsent || iconUuid != null) {
+      map['ICON_UUID'] = Variable<String>(iconUuid);
     }
     return map;
   }
@@ -603,9 +992,13 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       isDone: Value(isDone),
       name: Value(name),
       sync: Value(sync),
+      isActive: Value(isActive),
       goalUuid: goalUuid == null && nullToAbsent
           ? const Value.absent()
           : Value(goalUuid),
+      iconUuid: iconUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconUuid),
     );
   }
 
@@ -623,7 +1016,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       isDone: serializer.fromJson<bool>(json['isDone']),
       name: serializer.fromJson<String>(json['name']),
       sync: serializer.fromJson<int>(json['sync']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
       goalUuid: serializer.fromJson<String?>(json['goalUuid']),
+      iconUuid: serializer.fromJson<String?>(json['iconUuid']),
     );
   }
   @override
@@ -640,7 +1035,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
       'isDone': serializer.toJson<bool>(isDone),
       'name': serializer.toJson<String>(name),
       'sync': serializer.toJson<int>(sync),
+      'isActive': serializer.toJson<bool>(isActive),
       'goalUuid': serializer.toJson<String?>(goalUuid),
+      'iconUuid': serializer.toJson<String?>(iconUuid),
     };
   }
 
@@ -655,7 +1052,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
           bool? isDone,
           String? name,
           int? sync,
-          Value<String?> goalUuid = const Value.absent()}) =>
+          bool? isActive,
+          Value<String?> goalUuid = const Value.absent(),
+          Value<String?> iconUuid = const Value.absent()}) =>
       TaskTableData(
         uuid: uuid ?? this.uuid,
         id: id ?? this.id,
@@ -667,7 +1066,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
         isDone: isDone ?? this.isDone,
         name: name ?? this.name,
         sync: sync ?? this.sync,
+        isActive: isActive ?? this.isActive,
         goalUuid: goalUuid.present ? goalUuid.value : this.goalUuid,
+        iconUuid: iconUuid.present ? iconUuid.value : this.iconUuid,
       );
   @override
   String toString() {
@@ -682,14 +1083,28 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
           ..write('isDone: $isDone, ')
           ..write('name: $name, ')
           ..write('sync: $sync, ')
-          ..write('goalUuid: $goalUuid')
+          ..write('isActive: $isActive, ')
+          ..write('goalUuid: $goalUuid, ')
+          ..write('iconUuid: $iconUuid')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(uuid, id, time, creationDate, beginTaskDate,
-      endTaskDate, description, isDone, name, sync, goalUuid);
+  int get hashCode => Object.hash(
+      uuid,
+      id,
+      time,
+      creationDate,
+      beginTaskDate,
+      endTaskDate,
+      description,
+      isDone,
+      name,
+      sync,
+      isActive,
+      goalUuid,
+      iconUuid);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -704,7 +1119,9 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
           other.isDone == this.isDone &&
           other.name == this.name &&
           other.sync == this.sync &&
-          other.goalUuid == this.goalUuid);
+          other.isActive == this.isActive &&
+          other.goalUuid == this.goalUuid &&
+          other.iconUuid == this.iconUuid);
 }
 
 class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
@@ -718,7 +1135,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
   final Value<bool> isDone;
   final Value<String> name;
   final Value<int> sync;
+  final Value<bool> isActive;
   final Value<String?> goalUuid;
+  final Value<String?> iconUuid;
   final Value<int> rowid;
   const TaskTableCompanion({
     this.uuid = const Value.absent(),
@@ -731,7 +1150,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     this.isDone = const Value.absent(),
     this.name = const Value.absent(),
     this.sync = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.goalUuid = const Value.absent(),
+    this.iconUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TaskTableCompanion.insert({
@@ -745,7 +1166,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     required bool isDone,
     required String name,
     this.sync = const Value.absent(),
+    required bool isActive,
     this.goalUuid = const Value.absent(),
+    this.iconUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : uuid = Value(uuid),
         id = Value(id),
@@ -755,7 +1178,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
         endTaskDate = Value(endTaskDate),
         description = Value(description),
         isDone = Value(isDone),
-        name = Value(name);
+        name = Value(name),
+        isActive = Value(isActive);
   static Insertable<TaskTableData> custom({
     Expression<String>? uuid,
     Expression<int>? id,
@@ -767,7 +1191,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     Expression<bool>? isDone,
     Expression<String>? name,
     Expression<int>? sync,
+    Expression<bool>? isActive,
     Expression<String>? goalUuid,
+    Expression<String>? iconUuid,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -781,7 +1207,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       if (isDone != null) 'DONE': isDone,
       if (name != null) 'NAME': name,
       if (sync != null) 'SYNCHRONIZED': sync,
+      if (isActive != null) 'IS_ACTIVE': isActive,
       if (goalUuid != null) 'GOAL_UUID': goalUuid,
+      if (iconUuid != null) 'ICON_UUID': iconUuid,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -797,7 +1225,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       Value<bool>? isDone,
       Value<String>? name,
       Value<int>? sync,
+      Value<bool>? isActive,
       Value<String?>? goalUuid,
+      Value<String?>? iconUuid,
       Value<int>? rowid}) {
     return TaskTableCompanion(
       uuid: uuid ?? this.uuid,
@@ -810,7 +1240,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
       isDone: isDone ?? this.isDone,
       name: name ?? this.name,
       sync: sync ?? this.sync,
+      isActive: isActive ?? this.isActive,
       goalUuid: goalUuid ?? this.goalUuid,
+      iconUuid: iconUuid ?? this.iconUuid,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -848,8 +1280,14 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     if (sync.present) {
       map['SYNCHRONIZED'] = Variable<int>(sync.value);
     }
+    if (isActive.present) {
+      map['IS_ACTIVE'] = Variable<bool>(isActive.value);
+    }
     if (goalUuid.present) {
       map['GOAL_UUID'] = Variable<String>(goalUuid.value);
+    }
+    if (iconUuid.present) {
+      map['ICON_UUID'] = Variable<String>(iconUuid.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -870,7 +1308,9 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
           ..write('isDone: $isDone, ')
           ..write('name: $name, ')
           ..write('sync: $sync, ')
+          ..write('isActive: $isActive, ')
           ..write('goalUuid: $goalUuid, ')
+          ..write('iconUuid: $iconUuid, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -952,6 +1392,38 @@ class $HabitTableTable extends HabitTable
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive =
+      GeneratedColumn<bool>('IS_ACTIVE', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintsDependsOnDialect({
+            SqlDialect.sqlite: 'CHECK ("IS_ACTIVE" IN (0, 1))',
+            SqlDialect.mysql: '',
+            SqlDialect.postgres: '',
+          }));
+  static const VerificationMeta _isDoneMeta = const VerificationMeta('isDone');
+  @override
+  late final GeneratedColumn<bool> isDone =
+      GeneratedColumn<bool>('IS_DONE', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: true,
+          defaultConstraints: GeneratedColumn.constraintsDependsOnDialect({
+            SqlDialect.sqlite: 'CHECK ("IS_DONE" IN (0, 1))',
+            SqlDialect.mysql: '',
+            SqlDialect.postgres: '',
+          }));
+  static const VerificationMeta _iconUuidMeta =
+      const VerificationMeta('iconUuid');
+  @override
+  late final GeneratedColumn<String> iconUuid = GeneratedColumn<String>(
+      'ICON_UUID', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES ICON (UUID)'));
   @override
   List<GeneratedColumn> get $columns => [
         uuid,
@@ -965,7 +1437,10 @@ class $HabitTableTable extends HabitTable
         action,
         reward,
         sequence,
-        sync
+        sync,
+        isActive,
+        isDone,
+        iconUuid
       ];
   @override
   String get aliasedName => _alias ?? 'HABIT';
@@ -1042,6 +1517,22 @@ class $HabitTableTable extends HabitTable
       context.handle(_syncMeta,
           sync.isAcceptableOrUnknown(data['SYNCHRONIZED']!, _syncMeta));
     }
+    if (data.containsKey('IS_ACTIVE')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['IS_ACTIVE']!, _isActiveMeta));
+    } else if (isInserting) {
+      context.missing(_isActiveMeta);
+    }
+    if (data.containsKey('IS_DONE')) {
+      context.handle(_isDoneMeta,
+          isDone.isAcceptableOrUnknown(data['IS_DONE']!, _isDoneMeta));
+    } else if (isInserting) {
+      context.missing(_isDoneMeta);
+    }
+    if (data.containsKey('ICON_UUID')) {
+      context.handle(_iconUuidMeta,
+          iconUuid.isAcceptableOrUnknown(data['ICON_UUID']!, _iconUuidMeta));
+    }
     return context;
   }
 
@@ -1076,6 +1567,12 @@ class $HabitTableTable extends HabitTable
           .read(DriftSqlType.int, data['${effectivePrefix}SEQUENCE'])!,
       sync: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}SYNCHRONIZED'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}IS_ACTIVE'])!,
+      isDone: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}IS_DONE'])!,
+      iconUuid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ICON_UUID']),
     );
   }
 
@@ -1101,6 +1598,9 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
   final String reward;
   final int sequence;
   final int sync;
+  final bool isActive;
+  final bool isDone;
+  final String? iconUuid;
   const HabitTableData(
       {required this.uuid,
       required this.id,
@@ -1113,7 +1613,10 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
       required this.action,
       required this.reward,
       required this.sequence,
-      required this.sync});
+      required this.sync,
+      required this.isActive,
+      required this.isDone,
+      this.iconUuid});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1132,6 +1635,11 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
     map['REWARD'] = Variable<String>(reward);
     map['SEQUENCE'] = Variable<int>(sequence);
     map['SYNCHRONIZED'] = Variable<int>(sync);
+    map['IS_ACTIVE'] = Variable<bool>(isActive);
+    map['IS_DONE'] = Variable<bool>(isDone);
+    if (!nullToAbsent || iconUuid != null) {
+      map['ICON_UUID'] = Variable<String>(iconUuid);
+    }
     return map;
   }
 
@@ -1149,6 +1657,11 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
       reward: Value(reward),
       sequence: Value(sequence),
       sync: Value(sync),
+      isActive: Value(isActive),
+      isDone: Value(isDone),
+      iconUuid: iconUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconUuid),
     );
   }
 
@@ -1169,6 +1682,9 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
       reward: serializer.fromJson<String>(json['reward']),
       sequence: serializer.fromJson<int>(json['sequence']),
       sync: serializer.fromJson<int>(json['sync']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      isDone: serializer.fromJson<bool>(json['isDone']),
+      iconUuid: serializer.fromJson<String?>(json['iconUuid']),
     );
   }
   @override
@@ -1188,6 +1704,9 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
       'reward': serializer.toJson<String>(reward),
       'sequence': serializer.toJson<int>(sequence),
       'sync': serializer.toJson<int>(sync),
+      'isActive': serializer.toJson<bool>(isActive),
+      'isDone': serializer.toJson<bool>(isDone),
+      'iconUuid': serializer.toJson<String?>(iconUuid),
     };
   }
 
@@ -1203,7 +1722,10 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
           String? action,
           String? reward,
           int? sequence,
-          int? sync}) =>
+          int? sync,
+          bool? isActive,
+          bool? isDone,
+          Value<String?> iconUuid = const Value.absent()}) =>
       HabitTableData(
         uuid: uuid ?? this.uuid,
         id: id ?? this.id,
@@ -1217,6 +1739,9 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
         reward: reward ?? this.reward,
         sequence: sequence ?? this.sequence,
         sync: sync ?? this.sync,
+        isActive: isActive ?? this.isActive,
+        isDone: isDone ?? this.isDone,
+        iconUuid: iconUuid.present ? iconUuid.value : this.iconUuid,
       );
   @override
   String toString() {
@@ -1232,14 +1757,31 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
           ..write('action: $action, ')
           ..write('reward: $reward, ')
           ..write('sequence: $sequence, ')
-          ..write('sync: $sync')
+          ..write('sync: $sync, ')
+          ..write('isActive: $isActive, ')
+          ..write('isDone: $isDone, ')
+          ..write('iconUuid: $iconUuid')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(uuid, id, name, description, hour, frequency,
-      beginDate, cue, action, reward, sequence, sync);
+  int get hashCode => Object.hash(
+      uuid,
+      id,
+      name,
+      description,
+      hour,
+      frequency,
+      beginDate,
+      cue,
+      action,
+      reward,
+      sequence,
+      sync,
+      isActive,
+      isDone,
+      iconUuid);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1255,7 +1797,10 @@ class HabitTableData extends DataClass implements Insertable<HabitTableData> {
           other.action == this.action &&
           other.reward == this.reward &&
           other.sequence == this.sequence &&
-          other.sync == this.sync);
+          other.sync == this.sync &&
+          other.isActive == this.isActive &&
+          other.isDone == this.isDone &&
+          other.iconUuid == this.iconUuid);
 }
 
 class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
@@ -1271,6 +1816,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
   final Value<String> reward;
   final Value<int> sequence;
   final Value<int> sync;
+  final Value<bool> isActive;
+  final Value<bool> isDone;
+  final Value<String?> iconUuid;
   final Value<int> rowid;
   const HabitTableCompanion({
     this.uuid = const Value.absent(),
@@ -1285,6 +1833,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
     this.reward = const Value.absent(),
     this.sequence = const Value.absent(),
     this.sync = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.isDone = const Value.absent(),
+    this.iconUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HabitTableCompanion.insert({
@@ -1300,6 +1851,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
     required String reward,
     required int sequence,
     this.sync = const Value.absent(),
+    required bool isActive,
+    required bool isDone,
+    this.iconUuid = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : uuid = Value(uuid),
         id = Value(id),
@@ -1311,7 +1865,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
         cue = Value(cue),
         action = Value(action),
         reward = Value(reward),
-        sequence = Value(sequence);
+        sequence = Value(sequence),
+        isActive = Value(isActive),
+        isDone = Value(isDone);
   static Insertable<HabitTableData> custom({
     Expression<String>? uuid,
     Expression<int>? id,
@@ -1325,6 +1881,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
     Expression<String>? reward,
     Expression<int>? sequence,
     Expression<int>? sync,
+    Expression<bool>? isActive,
+    Expression<bool>? isDone,
+    Expression<String>? iconUuid,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1340,6 +1899,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
       if (reward != null) 'REWARD': reward,
       if (sequence != null) 'SEQUENCE': sequence,
       if (sync != null) 'SYNCHRONIZED': sync,
+      if (isActive != null) 'IS_ACTIVE': isActive,
+      if (isDone != null) 'IS_DONE': isDone,
+      if (iconUuid != null) 'ICON_UUID': iconUuid,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1357,6 +1919,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
       Value<String>? reward,
       Value<int>? sequence,
       Value<int>? sync,
+      Value<bool>? isActive,
+      Value<bool>? isDone,
+      Value<String?>? iconUuid,
       Value<int>? rowid}) {
     return HabitTableCompanion(
       uuid: uuid ?? this.uuid,
@@ -1371,6 +1936,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
       reward: reward ?? this.reward,
       sequence: sequence ?? this.sequence,
       sync: sync ?? this.sync,
+      isActive: isActive ?? this.isActive,
+      isDone: isDone ?? this.isDone,
+      iconUuid: iconUuid ?? this.iconUuid,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1415,6 +1983,15 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
     if (sync.present) {
       map['SYNCHRONIZED'] = Variable<int>(sync.value);
     }
+    if (isActive.present) {
+      map['IS_ACTIVE'] = Variable<bool>(isActive.value);
+    }
+    if (isDone.present) {
+      map['IS_DONE'] = Variable<bool>(isDone.value);
+    }
+    if (iconUuid.present) {
+      map['ICON_UUID'] = Variable<String>(iconUuid.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1436,6 +2013,9 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
           ..write('reward: $reward, ')
           ..write('sequence: $sequence, ')
           ..write('sync: $sync, ')
+          ..write('isActive: $isActive, ')
+          ..write('isDone: $isDone, ')
+          ..write('iconUuid: $iconUuid, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1444,16 +2024,18 @@ class HabitTableCompanion extends UpdateCompanion<HabitTableData> {
 
 abstract class _$DatabaseProvider extends GeneratedDatabase {
   _$DatabaseProvider(QueryExecutor e) : super(e);
+  late final $IconTableTable iconTable = $IconTableTable(this);
   late final $GoalTableTable goalTable = $GoalTableTable(this);
   late final $TaskTableTable taskTable = $TaskTableTable(this);
   late final $HabitTableTable habitTable = $HabitTableTable(this);
   late final TaskDAO taskDAO = TaskDAO(this as DatabaseProvider);
   late final GoalDAO goalDAO = GoalDAO(this as DatabaseProvider);
   late final HabitDAO habitDAO = HabitDAO(this as DatabaseProvider);
+  late final IconDAO iconDAO = IconDAO(this as DatabaseProvider);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [goalTable, taskTable, habitTable];
+      [iconTable, goalTable, taskTable, habitTable];
 }

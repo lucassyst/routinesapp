@@ -24,20 +24,16 @@ class HomeState {
 }
 
 class HomeController extends Store<HomeState> {
-  //final ILocalStorage localStorage;
-  //final IAuthUseCase authnUseCase;
   final ITaskService taskService;
   final IRecordsToUploadService recordsToUploadService;
-  final pageController = PageController(initialPage: 2);
   final TaskController taskController;
   final GoalController goalController;
   final HabitController habitController;
   final GraphController graphController;
   final RoutineController routineController;
+  PageController? pageController;
 
   HomeController({
-    //required this.localStorage,
-    //required this.authnUseCase,
     required this.taskService,
     required this.taskController,
     required this.goalController,
@@ -54,30 +50,26 @@ class HomeController extends Store<HomeState> {
 
   void checkIfUserIsLogged() async {
     try {
-      //final useOfflineMode = await localStorage.getUseOfflineMode();
-      //final synced = await hasSync();
-      //if (!synced) {
-      //Navigation.pushReplacement('/data');
-      //AppNavigation.pushReplacement(AppRoutes.data);
-      //return;
-      //}
       recordsToUploadService.startJob();
-      //AppNavigation.pushReplacement(AppRoutes.menu);
     } catch (e) {
       redirectToLogin();
     }
   }
 
-  loadTasks() async {
+  void loadTasks() async {
     final tasks = await taskController.taskService.findAllLocal();
     state.tasks = tasks;
     update(state, force: true);
   }
 
-  updateIndex(int index) {
+  void updateIndex(int index) {
     state.index = index;
     state.title = getTitle(index);
     update(state, force: true);
+  }
+
+  void updateGoals() {
+    graphController.loadGoals();
   }
 
   String getTitle(index) {

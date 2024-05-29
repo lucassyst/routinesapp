@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/enum/frequency_enum.dart';
@@ -40,7 +42,7 @@ class RoutineController extends Store<RoutineState> {
           endTime: element.beginTaskDate.add(Duration(minutes: element.time)),
           enablePointerInteraction: false,
           textStyle: const TextStyle(color: Colors.black45, fontSize: 15),
-          color: Colors.grey.withOpacity(0.2),
+          color: getRandomLightColor(),
           text: element.name)
       );
     }
@@ -72,7 +74,8 @@ class RoutineController extends Store<RoutineState> {
           enablePointerInteraction: false,
           textStyle: const TextStyle(color: Colors.black45, fontSize: 15),
           recurrenceRule: rule,
-          color: Colors.grey.withOpacity(0.2),
+          color: getRandomLightColor(),
+          iconData: Icons.check_circle_outline,
           text: element.name)
       );
       if (biweekly) {
@@ -84,7 +87,7 @@ class RoutineController extends Store<RoutineState> {
             enablePointerInteraction: false,
             textStyle: const TextStyle(color: Colors.black45, fontSize: 15),
             recurrenceRule: rule,
-            color: Colors.grey.withOpacity(0.2),
+            color: getRandomLightColor(),
             text: element.name)
         );
       }
@@ -111,5 +114,13 @@ class RoutineController extends Store<RoutineState> {
       default:
         return '';
     }
+  }
+
+  Color getRandomLightColor() {
+    Random random = Random();
+    int red = 128 + random.nextInt(128);
+    int green = 128 + random.nextInt(128);
+    int blue = 128 + random.nextInt(128);
+    return Color.fromARGB(255, red, green, blue);
   }
 }

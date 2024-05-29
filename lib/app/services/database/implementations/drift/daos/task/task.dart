@@ -22,7 +22,9 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
   Future<List<Task>> findAll() async {
     final query = select(taskTable).join([
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
-    ]);
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
+    ])
+    ..where(taskTable.isActive.equals(true));
     final result = await query.get();
     return result.map((e) =>
         TaskDBMapper.fromJoinMap(e.rawData.data)
@@ -32,6 +34,7 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
   Future<Task?> findByUuid(String uuid) async {
     final query = select(taskTable).join([
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
     ])
           ..where(taskTable.uuid.equals(uuid));
     final result = await query.getSingleOrNull();
@@ -43,6 +46,7 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
   Future<List<Task>> findAllDeSync() async {
     final query = select(taskTable).join([
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
     ])
       ..where(taskTable.sync.equals(0));
     final result = await query.get();
@@ -54,8 +58,9 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
   Future<List<Task>> findAllDone() async {
     final query = select(taskTable).join([
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
     ])
-      ..where(taskTable.isDone.equals(true));
+      ..where(taskTable.isDone.equals(true) & taskTable.isActive.equals(true));
     final result = await query.get();
     return result.map((e) =>
         TaskDBMapper.fromJoinMap(e.rawData.data)
@@ -65,8 +70,9 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
   Future<List<Task>> findAllNotDone() async {
     final query = select(taskTable).join([
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
     ])
-      ..where(taskTable.isDone.equals(false));
+      ..where(taskTable.isDone.equals(false) & taskTable.isActive.equals(true));
     final result = await query.get();
     return result.map((e) =>
         TaskDBMapper.fromJoinMap(e.rawData.data)
@@ -76,6 +82,7 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
   Future<List<Task>> findAllByGoalUuid(String goalUuid) async {
     final query = select(taskTable).join([
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
     ])
       ..where(taskTable.goalUuid.equals(goalUuid));
     final result = await query.get();
@@ -97,7 +104,7 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
     await delete(taskTable).go();
   }
 
-  Future<void> markAsSynced(Task entity) async {
+  Future<void> updateTask(Task entity) async {
     await (update(taskTable)
       ..where((tbl) => tbl.uuid.equals(entity.uuid)))
         .write(TaskDBMapper.toData(entity));

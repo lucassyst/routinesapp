@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 class AppAssets {
   static Map<String, String> images = {
-    'sr': 'assets/images/SR.png',
+    'icon': 'assets/images/icon.png',
     'red_cross_check': 'assets/images/red_cross_check.png',
     'black_cross_check': 'assets/images/black_cross_check.png',
   };

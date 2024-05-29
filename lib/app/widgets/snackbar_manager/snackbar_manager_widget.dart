@@ -40,7 +40,7 @@ class SnackbarManagerWidget {
       backgroundColor: Theme.of(context).colorScheme.error,
       duration: const Duration(seconds: 5),
       action: SnackBarAction(
-        label: 'labels.close'.tr(),
+        label: 'Fechar',
         textColor: Colors.white,
         onPressed: () {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -73,7 +73,7 @@ class SnackbarManagerWidget {
       backgroundColor: Theme.of(context).colorScheme.primary,
       duration: const Duration(seconds: 5),
       action: SnackBarAction(
-        label: 'labels.close'.tr(),
+        label: 'Fechar',
         textColor: Colors.white,
         onPressed: () {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -106,7 +106,7 @@ class SnackbarManagerWidget {
       backgroundColor: Theme.of(context).colorScheme.secondary,
       duration: const Duration(seconds: 5),
       action: SnackBarAction(
-        label: 'labels.close'.tr(),
+        label: 'Fechar',
         textColor: Colors.white,
         onPressed: () {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();

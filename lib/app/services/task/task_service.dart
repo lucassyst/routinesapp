@@ -104,8 +104,12 @@ class TaskService implements ITaskService {
   //@override
   Future<void> markAsSynced(List<Task> data) async {
     for (final item in data) {
-      await databaseProvider.getDAO<TaskDAO>().markAsSynced(item);
+      await databaseProvider.getDAO<TaskDAO>().updateTask(item);
     }
+  }
+
+  Future<void> updateTask(Task task) async {
+    await databaseProvider.getDAO<TaskDAO>().updateTask(task);
   }
 
   @override
@@ -144,9 +148,12 @@ class TaskService implements ITaskService {
   @override
   Future<ReturnData> syncDataFromOnlineToOffline() async {
     try {
-      var result = await findAllRemote();
-      List<Task> updatedResult = List.from(result.data);
-      if (result.data.isNotEmpty) {
+      var response = await findAllRemote();
+      List<Task> updatedResult =  [];
+      for (var taskMap in response.data['data']['listAllTasks']) {
+        updatedResult.add(Task.fromMap(taskMap));
+      }
+      if (updatedResult.isNotEmpty) {
         final deSync = await findAllDeSync();
         await deleteAllLocal();
         if(deSync.isNotEmpty){
@@ -184,9 +191,8 @@ class TaskService implements ITaskService {
         tasks.add(Task.fromMap(taskMap));
       }
       markAsSynced(tasks);
-      markAsSynced(response.data);
       return ReturnData(
-        data: response.data,
+        data: tasks,
         statusCode: 200,
       );
     } on HttpError catch (error) {

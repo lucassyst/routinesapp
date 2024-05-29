@@ -75,11 +75,11 @@ class ElevatedButtonWidgetState extends State<ElevatedButtonWidget> {
                 Text(
                   widget.label,
                   style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                        color: Colors.white,
+                        color: Colors.black,
                       ),
                 ),
               if (widget.iconRight != null)
-                Icon(widget.iconRight, color: Colors.white)
+                Icon(widget.iconRight, color: Colors.black)
             ],
           ),
         ),

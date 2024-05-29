@@ -7,6 +7,7 @@ abstract class IGoalService {
   Future<List<Goal>> findAllLocal();
   Future<Goal?> findByUuid(String uuid);
   Future<bool> save(Goal goal);
+  Future<bool> update(Goal goal);
   Future<ReturnData> saveAll(List<Goal> goals);
   Future<List<Goal>> findAllDeSync();
   Future<ReturnData> syncDataFromOnlineToOffline();

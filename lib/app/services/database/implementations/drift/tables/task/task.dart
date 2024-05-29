@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:routines_app/app/services/database/implementations/drift/tables/goal/goal.dart';
+import 'package:routines_app/app/services/database/implementations/drift/tables/icon_model/icon_model.dart';
 
 class TaskTable extends Table {
   @override
@@ -26,7 +27,11 @@ class TaskTable extends Table {
   IntColumn get sync =>
       integer().named('SYNCHRONIZED').withDefault(const Constant(0))();
 
+  BoolColumn get isActive => boolean().named('IS_ACTIVE')();
+
   TextColumn get goalUuid =>
       text().named('GOAL_UUID').references(GoalTable, #uuid).nullable()();
+
+  TextColumn get iconUuid => text().named('ICON_UUID').references(IconTable, #uuid).nullable()();
 
 }

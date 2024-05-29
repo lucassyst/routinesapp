@@ -106,7 +106,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
                 ListTile(
                   leading: const Icon(Icons.exit_to_app),
                   title: Text(
-                    'labels.exit'.tr(),
+                    'Sair',
                   ),
                   onTap: () {
                     if (syncCount > 0) {
@@ -130,6 +130,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
         centerTitle: widget.centerTitle,
         leading: getLeading(),
         bottom: widget.bottom,
+        backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       body: widget.body,
       bottomNavigationBar: widget.bottomNavigationBar,
@@ -144,6 +145,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
     List<Widget> currentActions = [
       ...widget.actions,
       if (syncCount > 0) getSyncAction(context),
+      getDataAction(context),
     ];
     return currentActions;
   }
@@ -155,8 +157,11 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
           onTap: () {
             Scaffold.of(context).openDrawer();
           },
-          child: Image.asset(
-            AppAssets.images['sr']!,
+          child: Padding(
+            padding: const EdgeInsets.all(7),
+            child: Image.asset(
+              AppAssets.images['icon']!,
+            ),
           ),
         ),
       );
@@ -226,7 +231,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 15),
                     child: Text(
-                      'alerts.records_exist_sync'.tr(),
+                      'Existem registros para sincronizar. Deseja sincronizar?',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -243,7 +248,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               showConfirmExitModal();
             },
             child: Text(
-              'labels.no'.tr().toUpperCase(),
+              'NÃO',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.error,
@@ -256,7 +261,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               Navigation.pushNamed('/sync');
             },
             child: Text(
-              'labels.yes'.tr().toUpperCase(),
+              'SIM',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
               ),
@@ -283,7 +288,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 15),
                     child: Text(
-                      'alerts.logout-title'.tr(),
+                      'Deseja realmente sair?',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -299,7 +304,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               Navigator.of(dialogContext).pop();
             },
             child: Text(
-              'labels.no'.tr().toUpperCase(),
+              'NÃO',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
               ),
@@ -311,7 +316,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
               logout();
             },
             child: Text(
-              'labels.yes'.tr().toUpperCase(),
+              'SIM',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.error,
                 fontWeight: FontWeight.bold,
@@ -349,6 +354,22 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
             Icons.cloud_upload_outlined,
             size: 32,
           ),
+        ),
+      ),
+    );
+  }
+
+  getDataAction(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: IconButton(
+        splashRadius: 24,
+        onPressed: () {
+          Navigation.pushNamed('/data');
+        },
+        icon: const Icon(
+          Icons.cloud_download_outlined,
+          size: 32,
         ),
       ),
     );

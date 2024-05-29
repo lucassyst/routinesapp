@@ -1,5 +1,6 @@
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/services/database/implementations/drift/database.dart';
+import 'package:routines_app/app/services/database/implementations/drift/mapper/icon_model.dart';
 
 class GoalDBMapper {
   static Goal fromJoinMap(Map<String, dynamic> map) {
@@ -11,6 +12,9 @@ class GoalDBMapper {
       deadline: map['GOAL.DEADLINE'] != null
           ? DateTime.parse(map['GOAL.DEADLINE'])
           : null,
+      isSync: map['GOAL.SYNC'] == 1,
+      isActive: map['GOAL.IS_ACTIVE'] == 1,
+      icon: map['ICON.UUID'] != null ? IconDBMapper.fromMap(map) : null,
     );
   }
 
@@ -22,6 +26,8 @@ class GoalDBMapper {
       description: entity.description ?? '',
       deadline: entity.deadline?.toIso8601String() ?? '',
       sync: entity.isSync ? 1 : 0,
+      isActive: entity.isActive,
+      iconUuid: entity.icon?.uuid ?? '',
     );
   }
 
@@ -35,6 +41,8 @@ class GoalDBMapper {
           ? DateTime.parse(data['GOAL.DEADLINE'])
           : null,
       isSync: data['GOAL.SYNC'] == 1,
+      isActive: data['GOAL.IS_ACTIVE'] == 1,
+      icon: data['GOAL.ICON'] != null ? IconDBMapper.fromMap(data) : null,
     );
   }
 
@@ -46,6 +54,10 @@ class GoalDBMapper {
       description: data.description,
       deadline: data.deadline != '' ? DateTime.parse(data.deadline) : null,
       isSync: data.sync == 1,
+      isActive: data.isActive,
+      icon: data.iconUuid != null && data.iconUuid != ''
+          ? IconDBMapper.fromData(data as IconTableData)
+          : null,
     );
   }
 }

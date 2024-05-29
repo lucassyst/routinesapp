@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:routines_app/app/domain/enum/frequency_enum.dart';
+import 'package:routines_app/app/services/database/implementations/drift/tables/icon_model/icon_model.dart';
 
 class HabitTable extends Table {
   @override
@@ -29,5 +30,11 @@ class HabitTable extends Table {
 
   IntColumn get sync =>
       integer().named('SYNCHRONIZED').withDefault(const Constant(0))();
+
+  BoolColumn get isActive => boolean().named('IS_ACTIVE')();
+
+  BoolColumn get isDone => boolean().named('IS_DONE')();
+
+  TextColumn get iconUuid => text().named('ICON_UUID').references(IconTable, #uuid).nullable()();
 
 }

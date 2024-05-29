@@ -1,7 +1,11 @@
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:routines_app/app/domain/entities/goal.dart';
+import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/domain/localization/localization.dart';
+import 'package:routines_app/app/domain/utils/date_util.dart';
 import 'package:routines_app/app/domain/widgets/no_internet/no_internet_widget.dart';
 import 'package:routines_app/app/domain/widgets/unauthenticated/unauthenticated_widget.dart';
 import 'package:routines_app/app/pages/sync/controller/sync_controller.dart';
@@ -29,11 +33,55 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    controller.init();
+    controller.init(TabController(length: 3, vsync: this, initialIndex: 0));
     controller.observer(
       onError: (error) => SnackbarManagerWidget.showMessage(context, error),
     );
   }
+
+  TabBar get _tabBar => TabBar(
+        labelColor: Theme.of(context).colorScheme.onPrimary,
+        indicatorColor: Theme.of(context).colorScheme.onSecondary,
+        controller: controller.tabController,
+        tabs: [
+          Tab(
+            icon: Badge(
+              position: BadgePosition.topEnd(top: -16, end: -20),
+              badgeContent: Text(
+                controller.state.tasks.length.toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              showBadge: controller.state.tasks.isNotEmpty,
+              child: Text('Tarefas'),
+            ),
+            height: 66.0,
+          ),
+          Tab(
+            icon: Badge(
+              position: BadgePosition.topEnd(top: -16, end: -20),
+              badgeContent: Text(
+                controller.state.goals.length.toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              showBadge: controller.state.goals.isNotEmpty,
+              child: Text('Metas'),
+            ),
+            height: 66.0,
+          ),
+          Tab(
+            icon: Badge(
+              position: BadgePosition.topEnd(top: -16, end: -20),
+              badgeContent: Text(
+                controller.state.habits.length.toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              showBadge: controller.state.habits.isNotEmpty,
+              child: Text('Hábitos'),
+            ),
+            height: 66.0,
+          ),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -54,31 +102,61 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
             },
           );
         }
-        return Scaffold(
-            appBar: AppBar(
-              title: Text('titles.sync'.translate()),
-              centerTitle: true,
-            ),
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: tasks(triple.state.tasks),
+        return DefaultTabController(
+          length: 2,
+          child: Scaffold(
+              appBar: AppBar(
+                title: Text('Sincronização'),
+                centerTitle: true,
+                bottom: PreferredSize(
+                  preferredSize: _tabBar.preferredSize,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.primary,
+                    child: _tabBar,
+                  ),
+                ),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                leading: BackButton(
+                  color: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
-            ),
-            floatingActionButton: controller.hasRecords
-                ? ShimmerWidget(
-                    child: ShimmerLoadingWidget(
-                      isLoading: triple.state.isSyncing,
-                      child: FloatingActionButton(
-                        onPressed: controller.sync,
-                        child: const Icon(Icons.upload),
+              body: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: TabBarView(
+                    controller: controller.tabController,
+                    children: [
+                      SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: tasks(triple.state.tasks),
                       ),
-                    ),
-                  )
-                : null);
+                      SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: goals(triple.state.goals),
+                      ),
+                      SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: habits(triple.state.habits),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              floatingActionButton: controller.hasRecords
+                  ? ShimmerWidget(
+                      child: ShimmerLoadingWidget(
+                        isLoading: triple.state.isSyncing,
+                        child: FloatingActionButton(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          onPressed: controller.sync,
+                          child: Icon(Icons.upload,
+                              color: Theme.of(context).colorScheme.onPrimary),
+                        ),
+                      ),
+                    )
+                  : null),
+        );
       },
     );
   }
@@ -91,133 +169,200 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
       children: tasks
           .map(
             (e) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: ExpansionPanelListSync(
+                name: e.name,
+                isTask: true,
+                desc: e.goal != null ? e.goal!.name : 'N/A',
+                end: e.time.toString(),
+                body: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(e.description!,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall!
+                                .copyWith(color: Colors.grey)),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Divider(thickness: 2, color: Colors.grey[800]),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Data de início ',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall!
+                                .copyWith(color: Colors.grey[800])),
+                        const SizedBox(
+                          height: 3,
+                        ),
+                        Text(
+                          DateUtil.formatDateWithTime(e.beginTaskDate),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.titleSmall!.copyWith(
+                                    color: Colors.grey,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget goals(List<Goal> goals) {
+    if (goals.isEmpty) {
+      return noRecordsToSync();
+    }
+    return Column(
+      children: goals
+          .map(
+            (e) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ExpansionPanelListSync(
-                desc: e.name,
-                end: e.endTaskDate,
-                body: Column(
+                name: e.name,
+                desc: DateUtil.formatDate(e.deadline!),
+                isTask: false,
+                isHabit: false,
+                body: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Column(
+                    Text(e.description!,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall!
+                            .copyWith(color: Colors.grey)),
+                  ],
+                ),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget habits(List<Habit> habits) {
+    if (habits.isEmpty) {
+      return noRecordsToSync();
+    }
+    return Column(
+      children: habits
+          .map(
+            (e) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: ExpansionPanelListSync(
+                name: e.name,
+                isTask: false,
+                isHabit: true,
+                desc: e.frequency.nome,
+                end: e.hour,
+                body: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(e.description!,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium!
-                                          .copyWith(color: Colors.grey[800])),
-                                ],
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 8, top: 8),
-                                child: Divider(thickness: 2),
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text('${'labels.goodQuantity'.translate()}:',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                  color: Colors.grey[800])),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text(
-                                        e.beginTaskDate.toString(),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium!
-                                            .copyWith(
-                                              color: Colors.grey,
-                                            ),
-                                      ),
-                                    ],
+                        Text(e.description,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium!
+                                .copyWith(color: Colors.grey)),
+                      ],
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Divider(thickness: 2),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Deixa',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall!
+                                    .copyWith(color: Colors.grey[800])),
+                            const SizedBox(
+                              width: 3,
+                            ),
+                            Text(
+                              e.cue != '' ? e.cue : 'N/A',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall!
+                                  .copyWith(
+                                    color: Colors.grey,
                                   ),
-                                  Row(
-                                    children: [
-                                      Text('${'labels.refuseQuantity'.translate()}:',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                  color: Colors.grey[800])),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text(
-                                        e.isDone.toString(),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium!
-                                            .copyWith(
-                                              color: Colors.grey,
-                                            ),
-                                      ),
-                                    ],
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Ação',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall!
+                                    .copyWith(color: Colors.grey[800])),
+                            const SizedBox(
+                              width: 3,
+                            ),
+                            Text(
+                              e.action != '' ? e.action : 'N/A',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall!
+                                  .copyWith(
+                                    color: Colors.grey,
                                   ),
-                                ],
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text('${'labels.step'.translate()}:',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                  color: Colors.grey[800])),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text(e.time.toString(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(color: Colors.grey)),
-                                    ],
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(e.reward.length > 4 ? 'Recompensa.' : 'Reco.',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall!
+                                    .copyWith(color: Colors.grey[800])),
+                            const SizedBox(
+                              width: 3,
+                            ),
+                            Text(
+                              e.reward != '' ? e.reward : 'N/A',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall!
+                                  .copyWith(
+                                    color: Colors.grey,
                                   ),
-                                  Row(
-                                    children: [
-                                      Text('${'labels.mold'.translate()}:',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                  color: Colors.grey[800])),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text(
-                                          e.time.toString(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(color: Colors.grey)),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -232,7 +377,7 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
 
   noRecordsToSync() {
     return Center(
-      child: Text('labels.no_records_to_sync'.translate(),
+      child: Text('Nenhum registro para sincronizar!',
           style: Theme.of(context)
               .textTheme
               .titleMedium!
@@ -240,86 +385,3 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
     );
   }
 }
-
-/*
-return Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(item.description,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium!
-                                            .copyWith(color: Colors.grey[800])),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text('${'labels.unpainted'.translate()}:',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium!
-                                                .copyWith(
-                                                    color: Colors.grey[800])),
-                                        const SizedBox(
-                                          width: 5,
-                                        ),
-                                        Text(
-                                          item.sumUnpaintedCounts().toString(),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                color: Colors.grey,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text('${'labels.painted'.translate()}:',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium!
-                                                .copyWith(
-                                                    color: Colors.grey[800])),
-                                        const SizedBox(
-                                          width: 5,
-                                        ),
-                                        Text(
-                                          item.sumFinishedCounts().toString(),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                color: Colors.grey,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
-                          const Divider(thickness: 2),
-                        ],
-                      );
- */

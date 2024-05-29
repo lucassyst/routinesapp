@@ -3,6 +3,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/domain/enum/frequency_enum.dart';
 import 'package:routines_app/app/services/habit/i_habit_service.dart';
+import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 
 class HabitState {
@@ -23,6 +24,7 @@ class HabitState {
 
 class HabitController extends Store<HabitState> {
   final IHabitService habitService;
+  final IIconModelService iconService;
   late TabController tabController;
   TextEditingController descriptionController = TextEditingController();
   TextEditingController hourController = TextEditingController();
@@ -34,11 +36,10 @@ class HabitController extends Store<HabitState> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   late Function(String message) showSnackBar;
 
-  HabitController({required this.habitService}) : super(HabitState());
+  HabitController({required this.habitService, required this.iconService}) : super(HabitState());
 
-  void init(Function(String message) showSnackBar, Habit? habit, TabController tabController) async {
+  void init(Function(String message) showSnackBar, Habit? habit) async {
     this.showSnackBar = showSnackBar;
-    this.tabController = tabController;
     state.habit = habit;
     update(state, force: true);
     await loadHabits();
@@ -53,12 +54,13 @@ class HabitController extends Store<HabitState> {
   void saveHabit(Habit habit) async {
     state.isLoading = true;
     habit.description = descriptionController.text;
-    habit.name = nameController.text;
+    habit.name = nameController.text.substring(0, 1).toUpperCase() + nameController.text.substring(1);
     habit.hour = hourController.text;
     habit.cue = cueController.text;
     habit.action = actionController.text;
     habit.reward = rewardController.text;
     habit.isSync = false;
+    await iconService.save(habit.icon!);
     final data = await habitService.save(habit);
     if (data) {
       resetFields();
