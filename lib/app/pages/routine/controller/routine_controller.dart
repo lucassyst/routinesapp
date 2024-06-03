@@ -42,7 +42,7 @@ class RoutineController extends Store<RoutineState> {
           endTime: element.beginTaskDate.add(Duration(minutes: element.time)),
           enablePointerInteraction: false,
           textStyle: const TextStyle(color: Colors.black45, fontSize: 15),
-          color: getRandomLightColor(),
+          color: Color.fromRGBO(255, 193, 68, 1.0),
           text: element.name)
       );
     }
@@ -74,8 +74,7 @@ class RoutineController extends Store<RoutineState> {
           enablePointerInteraction: false,
           textStyle: const TextStyle(color: Colors.black45, fontSize: 15),
           recurrenceRule: rule,
-          color: getRandomLightColor(),
-          iconData: Icons.check_circle_outline,
+          color: Color.fromRGBO(255, 93, 125, 1.0),
           text: element.name)
       );
       if (biweekly) {
@@ -87,7 +86,7 @@ class RoutineController extends Store<RoutineState> {
             enablePointerInteraction: false,
             textStyle: const TextStyle(color: Colors.black45, fontSize: 15),
             recurrenceRule: rule,
-            color: getRandomLightColor(),
+            color: Color.fromRGBO(255, 93, 125, 1.0),
             text: element.name)
         );
       }
@@ -114,13 +113,5 @@ class RoutineController extends Store<RoutineState> {
       default:
         return '';
     }
-  }
-
-  Color getRandomLightColor() {
-    Random random = Random();
-    int red = 128 + random.nextInt(128);
-    int green = 128 + random.nextInt(128);
-    int blue = 128 + random.nextInt(128);
-    return Color.fromARGB(255, red, green, blue);
   }
 }

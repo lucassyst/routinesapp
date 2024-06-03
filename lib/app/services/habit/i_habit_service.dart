@@ -7,6 +7,7 @@ abstract class IHabitService {
   Future<List<Habit>> findAllLocal();
   Future<Habit?> findByUuid(String uuid);
   Future<bool> save(Habit habit);
+  Future<bool> update(Habit habit);
   Future<ReturnData> saveAll(List<Habit> habits);
   Future<List<Habit>> findAllDeSync();
   Future<ReturnData> syncDataFromOnlineToOffline();

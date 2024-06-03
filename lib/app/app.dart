@@ -1,5 +1,7 @@
+import 'package:feature_discovery/feature_discovery.dart';
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/domain/theme/app_theme.dart';
+import 'package:routines_app/app/pages/home/home_page.dart';
 import 'package:routines_app/app/routes/app_routes.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 
@@ -24,6 +26,10 @@ class _AppState extends State<App> {
       navigatorKey: Navigation.navigatorKey,
       theme: AppTheme.light(),
       themeMode: ThemeMode.system,
+      home: FeatureDiscovery.withProvider(
+        persistenceProvider: const NoPersistenceProvider(),
+        child: HomePage(),
+      ),
     );
   }
 }

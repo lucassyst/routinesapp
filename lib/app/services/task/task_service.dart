@@ -10,7 +10,6 @@ import 'package:routines_app/app/services/http/http_service.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 
 class TaskService implements ITaskService {
-
   final IDatabaseProvider databaseProvider;
 
   TaskService({
@@ -22,7 +21,7 @@ class TaskService implements ITaskService {
     try {
       await databaseProvider.getDAO<TaskDAO>().save(task);
       return true;
-    } catch(e) {
+    } catch (e) {
       return false;
     }
   }
@@ -32,7 +31,7 @@ class TaskService implements ITaskService {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findByUuid(uuid);
       return result;
-    } catch(e) {
+    } catch (e) {
       return null;
     }
   }
@@ -42,7 +41,7 @@ class TaskService implements ITaskService {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findAll();
       return result;
-    } catch(e) {
+    } catch (e) {
       return [];
     }
   }
@@ -52,7 +51,7 @@ class TaskService implements ITaskService {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findAllDeSync();
       return result;
-    } catch(e) {
+    } catch (e) {
       log("error:" + e.toString());
       return [];
     }
@@ -63,7 +62,7 @@ class TaskService implements ITaskService {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findAllDone();
       return result;
-    } catch(e) {
+    } catch (e) {
       log("error:" + e.toString());
       return [];
     }
@@ -74,7 +73,7 @@ class TaskService implements ITaskService {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findAllNotDone();
       return result;
-    } catch(e) {
+    } catch (e) {
       log("error:" + e.toString());
       return [];
     }
@@ -83,9 +82,10 @@ class TaskService implements ITaskService {
   @override
   Future<List<Task>> findAllByGoalUuid(String goalUuid) async {
     try {
-      final result = await databaseProvider.getDAO<TaskDAO>().findAllByGoalUuid(goalUuid);
+      final result =
+          await databaseProvider.getDAO<TaskDAO>().findAllByGoalUuid(goalUuid);
       return result;
-    } catch(e) {
+    } catch (e) {
       log("error:" + e.toString());
       return [];
     }
@@ -96,7 +96,7 @@ class TaskService implements ITaskService {
     try {
       await databaseProvider.getDAO<TaskDAO>().deleteAll();
       return true;
-    } catch(e) {
+    } catch (e) {
       return false;
     }
   }
@@ -108,15 +108,21 @@ class TaskService implements ITaskService {
     }
   }
 
-  Future<void> updateTask(Task task) async {
-    await databaseProvider.getDAO<TaskDAO>().updateTask(task);
+  @override
+  Future<bool> update(Task task) async {
+    try {
+      await databaseProvider.getDAO<TaskDAO>().updateTask(task);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   @override
   Future<ReturnData> saveAll(List<Task> tasks) async {
     try {
-      final response = await HttpService.instance
-          .graphQL(data: taskSaveAll(tasks.map((task) => task.toGraph()).toList()));
+      final response = await HttpService.instance.graphQL(
+          data: taskSaveAll(tasks.map((task) => task.toGraph()).toList()));
       return ReturnData(
         data: response.data,
         statusCode: 200,
@@ -149,14 +155,14 @@ class TaskService implements ITaskService {
   Future<ReturnData> syncDataFromOnlineToOffline() async {
     try {
       var response = await findAllRemote();
-      List<Task> updatedResult =  [];
+      List<Task> updatedResult = [];
       for (var taskMap in response.data['data']['listAllTasks']) {
         updatedResult.add(Task.fromMap(taskMap));
       }
       if (updatedResult.isNotEmpty) {
         final deSync = await findAllDeSync();
         await deleteAllLocal();
-        if(deSync.isNotEmpty){
+        if (deSync.isNotEmpty) {
           for (var element2 in deSync) {
             for (int i = 0; i < updatedResult.length; i++) {
               if (updatedResult[i].id == element2.id) {
@@ -184,8 +190,8 @@ class TaskService implements ITaskService {
   @override
   Future<ReturnData> sync(List<Task> tasks) async {
     try {
-      final response = await HttpService.instance
-          .graphQL(data: taskSync(tasks.map((task) => task.toGraph()).toList()));
+      final response = await HttpService.instance.graphQL(
+          data: taskSync(tasks.map((task) => task.toGraph()).toList()));
       tasks = [];
       for (var taskMap in response.data['data']['syncTask']) {
         tasks.add(Task.fromMap(taskMap));
@@ -202,5 +208,4 @@ class TaskService implements ITaskService {
       );
     }
   }
-
 }

@@ -2,6 +2,7 @@ import 'package:badges/badges.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
+import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
 import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
 import 'package:flutter/material.dart' hide Badge;
 
@@ -17,6 +18,7 @@ class HabitListPage extends StatefulWidget {
 class _HabitListPageState extends State<HabitListPage>
     with TickerProviderStateMixin {
   HabitController get controller => widget.controller;
+  late BuildContext dialogContext;
 
   @override
   void initState() {
@@ -73,6 +75,9 @@ class _HabitListPageState extends State<HabitListPage>
           onTap: () {
             controller.selectedHabit(habit);
           },
+          onLongPress: () {
+            showConfirmDeleteModal(habit);
+          },
           child: Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10.0),
@@ -100,25 +105,23 @@ class _HabitListPageState extends State<HabitListPage>
                             padding:
                                 const EdgeInsets.only(left: 5.0, right: 5.0),
                             child: Icon(
-                              Icons.ac_unit,
-                              size: 25,
-                            ),
-                          ),
+                                habit.icon?.toIconData() ?? Icons.ac_unit,
+                                size: 25)),
                           Container(
-                            width: MediaQuery.of(context).size.width * 0.53,
+                            width: MediaQuery.of(context).size.width * 0.48,
                             child: Text(
                               habit.name,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                               style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold),
+                                  fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
                       ),
                       Padding(
                         padding: const EdgeInsets.only(left: 35.0),
-                        child: Text(DateFormat('dd/MM/yyyy HH:mm:ss')
+                        child: Text(DateFormat('HH:mm')
                             .format(habit.beginDate)),
                       ),
                     ],
@@ -135,11 +138,11 @@ class _HabitListPageState extends State<HabitListPage>
                             Text(
                               habit.sequence.toString(),
                               style: const TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold),
+                                  fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                             const Icon(
                               Icons.local_fire_department,
-                              size: 16,
+                              size: 15,
                               color: Colors.orange,
                             )
                           ],
@@ -150,7 +153,7 @@ class _HabitListPageState extends State<HabitListPage>
                       padding: const EdgeInsets.all(8.0),
                       child: IconButton(
                         onPressed: () {
-                          //controller.isDone(habit);
+                          controller.isDone(habit);
                         },
                         icon: const Icon(Icons.check_circle_outline),
                         iconSize: 40,
@@ -173,5 +176,61 @@ class _HabitListPageState extends State<HabitListPage>
         content: Text(message),
       ),
     );
+  }
+
+  showConfirmDeleteModal(Habit habit) {
+    blurredDialogWidget(
+        contentPadding: const EdgeInsets.all(0),
+        child: SizedBox(
+          height: 120,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  const Icon(Icons.warning_amber_rounded,
+                      color: Colors.orange, size: 32),
+                  const SizedBox(height: 15),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 15),
+                    child: Text(
+                      'Deseja remover este item?',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            child: Text(
+              'NÃO',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              controller.deleteHabit(habit);
+            },
+            child: Text(
+              'SIM',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+        context: context,
+        getDialogContext: (c) => dialogContext = c);
   }
 }

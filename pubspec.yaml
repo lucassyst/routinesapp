@@ -38,6 +38,8 @@ dependencies:
   syncfusion_flutter_calendar: ^25.1.38
   flutter_iconpicker: ^3.4.4
   percent_indicator: ^4.2.3
+  feature_discovery: ^0.14.1
+  get: ^4.6.5
 
 
 

@@ -2,6 +2,7 @@ import 'package:badges/badges.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
+import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 import 'package:flutter/material.dart' hide Badge;
 
@@ -17,6 +18,7 @@ class TaskListPage extends StatefulWidget {
 class _TaskListPageState extends State<TaskListPage>
     with TickerProviderStateMixin {
   TaskController get controller => widget.controller;
+  late BuildContext dialogContext;
 
   @override
   void initState() {
@@ -77,7 +79,7 @@ class _TaskListPageState extends State<TaskListPage>
           body: Column(
             children: [
               Material(
-                color: Theme.of(context).colorScheme.secondary,
+                color: Theme.of(context).colorScheme.primary,
                 child: Container(
                   constraints: BoxConstraints.expand(height: kToolbarHeight),
                   child: _tabBar,
@@ -126,6 +128,9 @@ class _TaskListPageState extends State<TaskListPage>
           onTap: () {
             controller.selectedTask(task);
           },
+          onLongPress: () {
+            showConfirmDeleteModal(task);
+          },
           child: Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10.0),
@@ -162,7 +167,7 @@ class _TaskListPageState extends State<TaskListPage>
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                               style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold),
+                                  fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -184,7 +189,7 @@ class _TaskListPageState extends State<TaskListPage>
                         Text(
                           '${task.time}min',
                           style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold),
+                              fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -207,6 +212,62 @@ class _TaskListPageState extends State<TaskListPage>
         );
       }).toList(),
     );
+  }
+
+  showConfirmDeleteModal(Task task) {
+    blurredDialogWidget(
+        contentPadding: const EdgeInsets.all(0),
+        child: SizedBox(
+          height: 120,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  const Icon(Icons.warning_amber_rounded,
+                      color: Colors.orange, size: 32),
+                  const SizedBox(height: 15),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 15),
+                    child: Text(
+                      'Deseja remover este item?',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            child: Text(
+              'NÃO',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              controller.deleteTask(task);
+            },
+            child: Text(
+              'SIM',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+        context: context,
+        getDialogContext: (c) => dialogContext = c);
   }
 
   void showSnackBar(String message) {

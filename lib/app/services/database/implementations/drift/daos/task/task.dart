@@ -84,7 +84,7 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
       leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
       leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
     ])
-      ..where(taskTable.goalUuid.equals(goalUuid));
+      ..where(taskTable.goalUuid.equals(goalUuid) & taskTable.isActive.equals(true));
     final result = await query.get();
     return result.map((e) =>
         TaskDBMapper.fromJoinMap(e.rawData.data)

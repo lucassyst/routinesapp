@@ -4,7 +4,6 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
-import 'package:routines_app/app/domain/localization/localization.dart';
 import 'package:routines_app/app/domain/utils/date_util.dart';
 import 'package:routines_app/app/domain/widgets/no_internet/no_internet_widget.dart';
 import 'package:routines_app/app/domain/widgets/unauthenticated/unauthenticated_widget.dart';
@@ -175,6 +174,7 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
                 isTask: true,
                 desc: e.goal != null ? e.goal!.name : 'N/A',
                 end: e.time.toString(),
+                active: e.isActive,
                 body: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -238,6 +238,7 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
                 desc: DateUtil.formatDate(e.deadline!),
                 isTask: false,
                 isHabit: false,
+                active: e.isActive,
                 body: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -271,6 +272,7 @@ class _SyncPageState extends State<SyncPage> with TickerProviderStateMixin {
                 isHabit: true,
                 desc: e.frequency.nome,
                 end: e.hour,
+                active: e.isActive,
                 body: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

@@ -76,4 +76,10 @@ class HabitDAO extends DatabaseAccessor<DatabaseProvider>
         .write(HabitDBMapper.toData(entity));
   }
 
+  Future<void> updateHabit(Habit entity) async {
+    await (update(habitTable)
+      ..where((tbl) => tbl.uuid.equals(entity.uuid)))
+        .write(HabitDBMapper.toData(entity));
+  }
+
 }

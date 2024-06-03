@@ -6,21 +6,21 @@ import 'package:routines_app/app/services/database/implementations/drift/mapper/
 class HabitDBMapper {
   static Habit fromJoinMap(Map<String, dynamic> map) {
     return Habit(
-      id: map['HABIT.ID'] as int,
-      beginDate: DateTime.parse(map['HABIT.BEGIN_DATE'] as String),
-      description: map['HABIT.DESCRIPTION'] as String,
-      name: map['HABIT.NAME'] as String,
-      hour: map['HABIT.HOUR'] as String,
-      frequency: map['HABIT.FREQUENCY'] as FrequencyEnum,
-      cue: map['HABIT.CUE'] as String,
-      action: map['HABIT.ACTION'] as String,
-      reward: map['HABIT.REWARD'] as String,
-      sequence: map['HABIT.SEQUENCE'] as int,
-      isSync: map['HABIT.SYNC'] as bool,
-      isDone: map['HABIT.IS_DONE'] as bool,
-      isActive: map['HABIT.IS_ACTIVE'] as bool,
+      id: map['HABIT.ID'],
+      beginDate: DateTime.parse(map['HABIT.BEGIN_DATE']),
+      description: map['HABIT.DESCRIPTION'],
+      name: map['HABIT.NAME'],
+      hour: map['HABIT.HOUR'],
+      frequency: FrequencyEnum.values[map['HABIT.FREQUENCY']],
+      cue: map['HABIT.CUE'],
+      action: map['HABIT.ACTION'],
+      reward: map['HABIT.REWARD'],
+      sequence: map['HABIT.SEQUENCE'],
+      isSync: map['HABIT.SYNC'] == 1,
+      isDone: map['HABIT.IS_DONE'] == 1,
+      isActive: map['HABIT.IS_ACTIVE'] == 1,
       icon: map['ICON.UUID'] != null ? IconDBMapper.fromMap(map) : null,
-      uuid: map['HABIT.UUID'] as String,
+      uuid: map['HABIT.UUID'],
     );
   }
 

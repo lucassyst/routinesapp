@@ -12,6 +12,7 @@ class HabitState {
   List<Habit> endHabits;
   List<Habit> habits;
   Habit? habit;
+  IconData? icon;
 
   HabitState({
     this.isLoading = false,
@@ -93,6 +94,33 @@ class HabitController extends Store<HabitState> {
     actionController = TextEditingController(text: '');
     rewardController = TextEditingController(text: '');
     Navigation.pushNamed('/habit', arguments: state.habit);
+  }
+
+  void deleteHabit(Habit habit) async {
+    state.isLoading = true;
+    habit.isActive = false;
+    habit.isSync = false;
+    final data = await habitService.update(habit);
+    if (data) {
+      loadHabits();
+      showSnackBar('deletou');
+      state.isLoading = false;
+      return;
+    }
+    showSnackBar('nao deletou');
+    state.isLoading = false;
+  }
+
+  void isDone(Habit habit) async {
+    habit.isDone = true;
+    habit.isSync = false;
+    final data = await habitService.update(habit);
+    if (data) {
+      showSnackBar('salvou');
+        loadHabits();
+      return;
+    }
+    showSnackBar('nao salvou');
   }
 
   void updateFrequency(FrequencyEnum? frequencyEnum) {

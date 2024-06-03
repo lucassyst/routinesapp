@@ -5,7 +5,7 @@ import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_iconpicker/flutter_iconpicker.dart'
-    as FlutterIconPicker;
+as FlutterIconPicker;
 
 class TaskPage extends StatefulWidget {
   final TaskController controller;
@@ -58,7 +58,7 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
             child: SingleChildScrollView(
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 50),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 50),
                 child: Form(
                   key: controller.formKey,
                   child: Column(
@@ -75,8 +75,8 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                                       Icons.ac_unit,
                                   size: 40,
                                   key: ValueKey<IconData>(controller
-                                          .state.task?.icon
-                                          ?.toIconData() ??
+                                      .state.task?.icon
+                                      ?.toIconData() ??
                                       Icons.ac_unit)),
                             )),
                       ),
@@ -184,19 +184,46 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                               value: value,
                               child: Text(
                                 value?.name ?? '',
-                                style: Theme.of(context)
+                                style: Theme
+                                    .of(context)
                                     .textTheme
                                     .titleMedium!
                                     .copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onPrimary),
+                                    color: Theme
+                                        .of(context)
+                                        .colorScheme
+                                        .onPrimary),
                               ),
                             );
                           }).toList(),
                           isExpanded: true,
                         ),
                       ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TextFormField(
+                          controller: controller.quantityController,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: 'Replicar (Vezes)',
+                          ),
+                          keyboardType: TextInputType.number,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter some number';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      Checkbox(
+                        value: true,
+                        onChanged: (value) {},
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 16),
+                        child: Text('Obter Métricas?'),
+                        ),
                     ],
                   ),
                 ),
@@ -220,15 +247,15 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                       onPressed: controller.isLoading
                           ? null
                           : () {
-                              if (controller.formKey.currentState!.validate()) {
-                                controller.saveTask(widget.task);
-                              }
-                            },
+                        if (controller.formKey.currentState!.validate()) {
+                          controller.saveTask(widget.task);
+                        }
+                      },
                       child: controller.isLoading
                           ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator())
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator())
                           : const Text('Salvar'),
                     ),
                   ),

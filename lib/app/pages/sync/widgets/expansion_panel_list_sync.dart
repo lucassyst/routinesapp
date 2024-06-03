@@ -8,6 +8,7 @@ class ExpansionPanelListSync extends StatefulWidget {
   final bool isTask;
   final bool? isHabit;
   final Widget body;
+  final bool active;
 
   const ExpansionPanelListSync({
     Key? key,
@@ -17,6 +18,7 @@ class ExpansionPanelListSync extends StatefulWidget {
     this.desc,
     this.end,
     required this.body,
+    required this.active,
   }) : super(key: key);
 
   @override
@@ -38,6 +40,8 @@ class _ExpansionPanelListSyncState extends State<ExpansionPanelListSync> {
 
   Widget get body => widget.body;
 
+  bool get active => widget.active;
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -50,7 +54,7 @@ class _ExpansionPanelListSyncState extends State<ExpansionPanelListSync> {
         },
         children: [
           ExpansionPanel(
-            backgroundColor: Theme.of(context).colorScheme.surface,
+            backgroundColor: active ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.error,
             canTapOnHeader: true,
             headerBuilder: (BuildContext context, bool isExpanded) {
               return Padding(

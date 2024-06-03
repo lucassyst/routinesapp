@@ -133,6 +133,7 @@ class GoalController extends Store<GoalState> {
   void deleteGoal(Goal goal) async {
     state.isLoading = true;
     goal.isActive = false;
+    goal.isSync = false;
     final data = await goalService.update(goal);
     if (data) {
       await findGoals();

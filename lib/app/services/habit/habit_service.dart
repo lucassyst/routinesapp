@@ -26,6 +26,16 @@ class HabitService implements IHabitService {
   }
 
   @override
+  Future<bool> update(Habit habit) async {
+    try {
+      await databaseProvider.getDAO<HabitDAO>().updateHabit(habit);
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  @override
   Future<Habit?> findByUuid(String uuid) async {
     try {
       final result = await databaseProvider.getDAO<HabitDAO>().findByUuid(uuid);

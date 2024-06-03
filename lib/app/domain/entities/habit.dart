@@ -51,7 +51,7 @@ class Habit {
         reward = '',
         sequence = 0,
         isSync = false,
-        isActive = false,
+        isActive = true,
         isDone = false,
         icon = IconModel.zero(),
         uuid = UuidUtils.generate();

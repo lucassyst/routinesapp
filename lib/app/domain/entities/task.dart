@@ -5,7 +5,7 @@ import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 
 class Task {
-  final String uuid;
+  String uuid;
   final int? id;
   int time;
   final DateTime creationDate;

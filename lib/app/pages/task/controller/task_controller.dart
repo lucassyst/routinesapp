@@ -3,10 +3,12 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:intl/intl.dart';
 import 'package:routines_app/app/domain/entities/goal.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
+import 'package:routines_app/app/domain/utils/uuid.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
+import 'package:uuid/uuid.dart';
 
 class TaskState {
   bool isLoading;
@@ -33,6 +35,7 @@ class TaskController extends Store<TaskState> {
   TextEditingController timeController = TextEditingController();
   TextEditingController dateController = TextEditingController();
   TextEditingController nameController = TextEditingController();
+  TextEditingController quantityController = TextEditingController(text:'1');
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   late Function(String message) showSnackBar;
 
@@ -97,7 +100,11 @@ class TaskController extends Store<TaskState> {
         : DateTime.now();
     task.isSync = false;
     await iconService.save(task.icon!);
-    final data = await taskService.save(task);
+    var data = false;
+    for (int i = 0; i < int.parse(quantityController.text); i++) {
+      data = await taskService.save(task);
+      task.uuid = UuidUtils.generate();
+    }
     if (data) {
       resetFields();
       loadTasks();
@@ -110,11 +117,26 @@ class TaskController extends Store<TaskState> {
     state.isLoading = false;
   }
 
+  void deleteTask(Task task) async {
+    state.isLoading = true;
+    task.isActive = false;
+    task.isSync = false;
+    final data = await taskService.update(task);
+    if (data) {
+      loadTasks();
+      showSnackBar('deletou');
+      state.isLoading = false;
+      return;
+    }
+    showSnackBar('nao deletou');
+    state.isLoading = false;
+  }
+
   void isDone(Task task) async {
     task.isDone = true;
     task.isSync = false;
     task.endTaskDate = DateTime.now();
-    final data = await taskService.save(task);
+    final data = await taskService.update(task);
     if (data) {
       showSnackBar('salvou');
       loadTasks();

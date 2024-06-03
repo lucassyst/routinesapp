@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/pages/login/controller/login_controller.dart';
@@ -74,19 +75,34 @@ class _SignupPageState extends State<SignupPage> {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: TextFormField(
-                          controller: controller.birthDateController,
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            labelText: 'Data de aniversário',
-                          ),
-                          keyboardType: TextInputType.datetime,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter some date';
-                            }
-                            return null;
-                          },
+                        child: Stack(
+                          alignment: Alignment.centerRight,
+                          children: [
+                            TextFormField(
+                              controller: controller.birthDateController,
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                labelText: 'Data de Nacimento',
+                              ),
+                              keyboardType: TextInputType.number,
+                              readOnly: true,
+                              onTap: () async {
+                                await showDate();
+                              },
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter some date';
+                                }
+                                return null;
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.calendar_month),
+                              onPressed: () async {
+                                await showDate();
+                              },
+                            )
+                          ],
                         ),
                       ),
                       Padding(
@@ -167,6 +183,29 @@ class _SignupPageState extends State<SignupPage> {
         },
       ),
     );
+  }
+
+  Future<void> showDate() async {
+    DateTime date = DateTime.now().subtract(
+      const Duration(days: 2900),
+    );
+    showDatePicker(
+      context: context,
+      initialDate: date,
+      firstDate: date.subtract(
+        const Duration(days: 44000),
+      ),
+      lastDate: date,
+    ).then((selectedDate) {
+      if (selectedDate != null) {
+        final DateFormat formatter =
+        DateFormat('dd/MM/yyyy');
+        String formattedDate =
+        formatter.format(selectedDate);
+        controller.birthDateController.text =
+            formattedDate;
+      }
+    });
   }
 
   void showSnackBar(String message) {

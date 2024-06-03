@@ -1,6 +1,7 @@
 import 'package:flutter_iconpicker/flutter_iconpicker.dart'
     as FlutterIconPicker;
 import 'package:intl/intl.dart';
+import 'package:routines_app/app/domain/entities/IconModel.dart';
 import 'package:routines_app/app/domain/entities/habit.dart';
 import 'package:flutter/material.dart';
 import 'package:routines_app/app/domain/enum/frequency_enum.dart';
@@ -18,7 +19,6 @@ class HabitPage extends StatefulWidget {
 
 class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
   HabitController get controller => widget.controller;
-  IconData? icon;
 
   pickIcon() async {
     IconData? selectedIcon = await FlutterIconPicker.showIconPicker(context,
@@ -26,7 +26,10 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
 
     if (selectedIcon != null) {
       setState(() {
-        icon = selectedIcon;
+        IconModel icon = IconModel.zero();
+        icon.codePoint = selectedIcon.codePoint;
+        icon.fontFamily = selectedIcon.fontFamily!;
+        controller.state.habit!.icon = icon;
       });
       debugPrint('Picked Icon:  $selectedIcon');
     }
@@ -67,8 +70,8 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
                             duration: const Duration(milliseconds: 300),
                             child: InkWell(
                               onTap: pickIcon,
-                              child: Icon(icon ?? Icons.ac_unit, size: 40,
-                                  key: ValueKey<IconData>(icon ?? Icons.ac_unit)),
+                              child: Icon(controller.state.habit?.icon?.toIconData() ?? Icons.ac_unit, size: 40,
+                                  key: ValueKey<IconData>(controller.state.habit?.icon?.toIconData() ?? Icons.ac_unit)),
                             )),
                       ),
                       Padding(
@@ -129,6 +132,22 @@ class _HabitPageState extends State<HabitPage> with TickerProviderStateMixin {
                               },
                             )
                           ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TextFormField(
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: 'Duração (Minutos)',
+                          ),
+                          keyboardType: TextInputType.number,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter some number';
+                            }
+                            return null;
+                          },
                         ),
                       ),
                       Padding(

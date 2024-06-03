@@ -25,6 +25,7 @@ class GoalService implements IGoalService {
     }
   }
 
+  @override
   Future<bool> update(Goal goal) async {
     try {
       await databaseProvider.getDAO<GoalDAO>().updateGoal(goal);

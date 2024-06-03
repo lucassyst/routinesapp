@@ -40,7 +40,7 @@ class _GoalListPageState extends State<GoalListPage>
 
   TabBar get _tabBar => TabBar(
         labelColor: Colors.white,
-        indicatorColor: Theme.of(context).colorScheme.secondary,
+        indicatorColor: Theme.of(context).colorScheme.onSecondary,
         indicatorSize: TabBarIndicatorSize.tab,
         controller: controller.tabController,
         tabs: [
@@ -161,13 +161,13 @@ class _GoalListPageState extends State<GoalListPage>
                                   goal.icon?.toIconData() ?? Icons.ac_unit,
                                   size: 25)),
                           Container(
-                            width: MediaQuery.of(context).size.width * 0.53,
+                            width: MediaQuery.of(context).size.width * 0.50,
                             child: Text(
                               goal.name,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                               style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold),
+                                  fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -192,12 +192,12 @@ class _GoalListPageState extends State<GoalListPage>
                               Text(
                                 '${goal.totalTasksDone}',
                                 style: const TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.bold),
+                                    fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                               Text(
                                 '/${goal.totalTasks}',
                                 style: const TextStyle(
-                                    fontSize: 24, fontWeight: FontWeight.bold),
+                                    fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
