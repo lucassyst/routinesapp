@@ -91,7 +91,7 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                           keyboardType: TextInputType.text,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter some text';
+                              return 'Preencha o campo de nome';
                             }
                             return null;
                           },
@@ -126,7 +126,7 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                               },
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return 'Please enter some number';
+                                  return 'Preencha o campo de data';
                                 }
                                 return null;
                               },
@@ -151,7 +151,7 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                           keyboardType: TextInputType.number,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter some number';
+                              return 'Preencha o campo de duração';
                             }
                             return null;
                           },
@@ -210,7 +210,7 @@ class _TaskPageState extends State<TaskPage> with TickerProviderStateMixin {
                           keyboardType: TextInputType.number,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter some number';
+                              return 'Preencha o campo de replicação';
                             }
                             return null;
                           },
