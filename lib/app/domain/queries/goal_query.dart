@@ -26,6 +26,14 @@ String goalSync(List<String> data) {
         description
         deadline
         isSync
+        isActive
+        uuid
+        icon {
+          id
+          codePoint
+          fontFamily
+          uuid
+        }
       }
     }
   ''';
@@ -40,6 +48,14 @@ String goalFindAll() {
         description
         deadline
         isSync
+        isActive
+        uuid
+        icon {
+          id
+          codePoint
+          fontFamily
+          uuid
+        }
       }
     }
   ''';

@@ -8,7 +8,6 @@ import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
-import 'package:uuid/uuid.dart';
 
 class TaskState {
   bool isLoading;
@@ -108,12 +107,12 @@ class TaskController extends Store<TaskState> {
     if (data) {
       resetFields();
       loadTasks();
-      showSnackBar('salvou');
+      showSnackBar('Tarefa salva');
       state.isLoading = false;
       Navigation.pop();
       return;
     }
-    showSnackBar('nao salvou');
+    showSnackBar('Não foi possível salvar');
     state.isLoading = false;
   }
 
@@ -121,28 +120,27 @@ class TaskController extends Store<TaskState> {
     state.isLoading = true;
     task.isActive = false;
     task.isSync = false;
-    final data = await taskService.update(task);
-    if (data) {
-      loadTasks();
-      showSnackBar('deletou');
-      state.isLoading = false;
-      return;
-    }
-    showSnackBar('nao deletou');
+    await updateTask('Tarefa removida', 'Tarefa não pode ser removida', task);
     state.isLoading = false;
   }
 
   void isDone(Task task) async {
+    state.isLoading = true;
     task.isDone = true;
     task.isSync = false;
     task.endTaskDate = DateTime.now();
+    await updateTask('Tarefa atribuída', 'Tarefa não pode ser atribuída', task);
+    state.isLoading = false;
+  }
+
+  Future<void> updateTask(String sucess, String error, Task task) async {
     final data = await taskService.update(task);
     if (data) {
-      showSnackBar('salvou');
       loadTasks();
+      showSnackBar(sucess);
       return;
     }
-    showSnackBar('nao salvou');
+    showSnackBar(error);
   }
 
   selectedTask(Task task) {
@@ -182,5 +180,6 @@ class TaskController extends Store<TaskState> {
     timeController.clear();
     dateController.clear();
     nameController.clear();
+    quantityController.clear();
   }
 }
