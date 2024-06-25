@@ -20,15 +20,17 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateRoute: AppRoutes.onGenerateRoute,
-      navigatorKey: Navigation.navigatorKey,
-      theme: AppTheme.light(),
-      themeMode: ThemeMode.system,
-      home: FeatureDiscovery.withProvider(
-        persistenceProvider: const NoPersistenceProvider(),
-        child: HomePage(),
+    return FeatureDiscovery(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+        navigatorKey: Navigation.navigatorKey,
+        theme: AppTheme.light(),
+        themeMode: ThemeMode.system,
+        home: FeatureDiscovery.withProvider(
+          persistenceProvider: const NoPersistenceProvider(),
+          child: HomePage(),
+        ),
       ),
     );
   }

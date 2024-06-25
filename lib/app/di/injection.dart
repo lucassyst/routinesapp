@@ -16,6 +16,8 @@ import 'package:routines_app/app/services/connectivity/implementations/connectiv
 import 'package:routines_app/app/services/database/implementations/drift/connection.dart';
 import 'package:routines_app/app/services/database/implementations/drift/database.dart';
 import 'package:routines_app/app/services/database/implementations/drift/i_database.dart';
+import 'package:routines_app/app/services/generalService/general_service.dart';
+import 'package:routines_app/app/services/generalService/i_general_service.dart';
 import 'package:routines_app/app/services/goal/goal_service.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/habit/habit_service.dart';
@@ -122,6 +124,12 @@ class Injection {
           taskService: locator<ITaskService>(),
           goalService: locator<IGoalService>(),
           connectivityService: locator<IConnectivityService>(),
+        ));
+
+    locator.registerLazySingleton<IGeneralService>(() => GeneralService(
+          taskService: locator<ITaskService>(),
+          goalService: locator<IGoalService>(),
+          habitService: locator<IHabitService>(),
         ));
   }
 }

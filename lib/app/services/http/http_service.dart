@@ -122,7 +122,7 @@ class HttpService extends IHttpService {
         throw HttpError(error.toString(), statusCode: response.statusCode);
       }
     } catch (error) {
-      throw HttpError(error.toString());
+      throw HttpError(error. toString());
     }
   }
 

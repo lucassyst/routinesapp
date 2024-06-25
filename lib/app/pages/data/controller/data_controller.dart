@@ -46,6 +46,11 @@ class DataController extends Store<DataState> {
         load: loadGoal,
         completed: false,
       ),
+      DataEntity(
+        label: 'Hábitos',
+        load: loadHabit,
+        completed: false,
+      ),
     ]);
     tryLoadData();
   }
@@ -97,6 +102,16 @@ class DataController extends Store<DataState> {
       state.data[1] = state.data[1].copyWith(error: error.message);
     } else {
       state.data[1] = state.data[1].copyWith(completed: true);
+    }
+    update(state, force: true);
+  }
+
+  void loadHabit() async {
+    final result = await goalService.syncDataFromOnlineToOffline();
+    if (result.statusCode != 200) {
+      state.data[2] = state.data[2].copyWith(error: error.message);
+    } else {
+      state.data[2] = state.data[2].copyWith(completed: true);
     }
     update(state, force: true);
   }

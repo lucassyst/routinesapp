@@ -3,11 +3,14 @@ import 'dart:io';
 import 'package:badges/badges.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart' hide Badge;
+import 'package:routines_app/app/di/service_locator.dart';
 import 'package:routines_app/app/domain/entities/User.dart';
 import 'package:routines_app/app/domain/entities/sync_observable.dart.dart';
 import 'package:routines_app/app/domain/utils/app_assets.dart';
 import 'package:routines_app/app/domain/utils/uuid.dart';
 import 'package:routines_app/app/domain/widgets/blurredDialog/blurred_dialog_widget.dart';
+import 'package:routines_app/app/services/generalService/general_service.dart';
+import 'package:routines_app/app/services/generalService/i_general_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/widgets/drawer/drawer_widget.dart';
 
@@ -180,6 +183,7 @@ class _ScaffoldWidgetState extends State<ScaffoldWidget> {
     removeSync();
     //await appointmentUseCase.deleteDataToOffline();
     //await authUseCase.logout();
+    ServiceLocator().get<IGeneralService>().deleteLocalData();
     final response = await LocalStorageService.instance.removeKeys();
     if (response) {
       Navigation.pushNamed('/login');

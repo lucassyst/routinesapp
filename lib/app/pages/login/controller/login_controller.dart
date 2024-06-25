@@ -40,7 +40,7 @@ class LoginController extends ValueNotifier<LoginState> {
     value = value.copyWith(isLoading: false);
     if (!data.hasError) {
       resetFields();
-      Navigation.pushReplacement('/home');
+      Navigation.pushReplacement('/data');
       return;
     }
     showSnackBar('Login ou senha inválidos');
