@@ -70,12 +70,6 @@ class HabitDAO extends DatabaseAccessor<DatabaseProvider>
     await delete(habitTable).go();
   }
 
-  Future<void> markAsSynced(Habit entity) async {
-    await (update(habitTable)
-      ..where((tbl) => tbl.uuid.equals(entity.uuid)))
-        .write(HabitDBMapper.toData(entity));
-  }
-
   Future<void> updateHabit(Habit entity) async {
     await (update(habitTable)
       ..where((tbl) => tbl.uuid.equals(entity.uuid)))

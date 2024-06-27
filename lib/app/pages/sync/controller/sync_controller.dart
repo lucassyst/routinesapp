@@ -153,12 +153,12 @@ class SyncController extends Store<SyncState> {
       loadTaskToSync();
       if (state.tasks.isNotEmpty) {
         setError(SnackbarManagerMessage(
-            message: 'Existem registros já apontados. Atualize para eliminar os apontamentos duplicados.',
-            type: SnackbarManagerType.error));
+            message: 'A sincronização foi realizada com sucesso.',
+            type: SnackbarManagerType.success));
       } else {
         setError(SnackbarManagerMessage(
-            message: 'Sincronização realizada com sucesso.',
-            type: SnackbarManagerType.success));
+            message: 'A sincronização falhou.',
+            type: SnackbarManagerType.error));
       }
       Navigation.pop();
     }
@@ -178,12 +178,12 @@ class SyncController extends Store<SyncState> {
       loadGoalToSync();
       if (state.goals.isNotEmpty) {
         setError(SnackbarManagerMessage(
-            message: 'Existem registros já apontados. Atualize para eliminar os apontamentos duplicados.',
-            type: SnackbarManagerType.error));
+            message: 'A sincronização foi realizada com sucesso.',
+            type: SnackbarManagerType.success));
       } else {
         setError(SnackbarManagerMessage(
-            message: 'Sincronização realizada com sucesso.',
-            type: SnackbarManagerType.success));
+            message: 'A sincronização falhou.',
+            type: SnackbarManagerType.error));
       }
       Navigation.pop();
     }
@@ -203,12 +203,12 @@ class SyncController extends Store<SyncState> {
       loadHabitToSync();
       if (state.habits.isNotEmpty) {
         setError(SnackbarManagerMessage(
-            message: 'Existem registros já apontados. Atualize para eliminar os apontamentos duplicados.',
-            type: SnackbarManagerType.error));
+            message: 'A sincronização foi realizada com sucesso.',
+            type: SnackbarManagerType.success));
       } else {
         setError(SnackbarManagerMessage(
-            message: 'Sincronização realizada com sucesso.',
-            type: SnackbarManagerType.success));
+            message: 'A sincronização falhou.',
+            type: SnackbarManagerType.error));
       }
       Navigation.pop();
     }

@@ -23,27 +23,22 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
     ])
       ..where(goalTable.isActive.equals(true));
     final result = await query.get();
-    return result
-        .map((e) => GoalDBMapper.fromJoinMap(e.rawData.data))
-        .toList();
+    return result.map((e) => GoalDBMapper.fromJoinMap(e.rawData.data)).toList();
   }
 
   Future<Goal?> findById(int id) async {
-    final data = await (select(goalTable)
-      ..where((tbl) => tbl.id.equals(id)))
+    final data = await (select(goalTable)..where((tbl) => tbl.id.equals(id)))
         .getSingleOrNull();
-    return data != null
-        ? GoalDBMapper.fromData(data)
-        : null;
+    return data != null ? GoalDBMapper.fromData(data) : null;
   }
 
   Future<Goal?> findByUuid(String uuid) async {
-    final result = await (select(goalTable)
-      ..where((tbl) => tbl.uuid.equals(uuid)))
-        .getSingleOrNull();
-    return result != null
-        ? GoalDBMapper.fromData(result)
-        : null;
+    final query = await select(goalTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(goalTable.iconUuid)),
+    ])
+      ..where(goalTable.uuid.equals(uuid));
+    final result = await query.getSingleOrNull();
+    return result != null ? GoalDBMapper.fromJoinMap(result.rawData.data) : null;
   }
 
   Future<List<Goal>> findAllDeSync() async {
@@ -52,9 +47,7 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
     ])
       ..where(goalTable.sync.equals(0));
     final result = await query.get();
-    return result
-        .map((e) => GoalDBMapper.fromJoinMap(e.rawData.data))
-        .toList();
+    return result.map((e) => GoalDBMapper.fromJoinMap(e.rawData.data)).toList();
   }
 
   @override
@@ -71,9 +64,7 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
   }
 
   Future<void> updateGoal(Goal entity) async {
-    await (update(goalTable)
-      ..where((tbl) => tbl.uuid.equals(entity.uuid)))
+    await (update(goalTable)..where((tbl) => tbl.uuid.equals(entity.uuid)))
         .write(GoalDBMapper.toData(entity));
   }
-
 }

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:routines_app/app/domain/entities/return_data.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/domain/queries/task_query.dart';
+import 'package:routines_app/app/services/database/implementations/drift/daos/goal/goal.dart';
 import 'package:routines_app/app/services/database/implementations/drift/daos/task/task.dart';
 import 'package:routines_app/app/services/database/implementations/drift/i_database.dart';
 import 'package:routines_app/app/services/http/http_error.dart';
@@ -50,6 +51,11 @@ class TaskService implements ITaskService {
   Future<List<Task>> findAllDeSync() async {
     try {
       final result = await databaseProvider.getDAO<TaskDAO>().findAllDeSync();
+      for (var task in result) {
+        if (task.goal != null) {
+          task.goal = await databaseProvider.getDAO<GoalDAO>().findByUuid(task.goal!.uuid);
+        }
+      }
       return result;
     } catch (e) {
       log("error:" + e.toString());

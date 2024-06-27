@@ -77,7 +77,7 @@ class HabitService implements IHabitService {
 
   Future<void> markAsSynced(List<Habit> data) async {
     for (final item in data) {
-      await databaseProvider.getDAO<HabitDAO>().markAsSynced(item);
+      await databaseProvider.getDAO<HabitDAO>().updateHabit(item);
     }
   }
 
@@ -157,7 +157,6 @@ class HabitService implements IHabitService {
         habits.add(Habit.fromMap(habitMap));
       }
       markAsSynced(habits);
-      markAsSynced(response.data);
       return ReturnData(
         data: response.data,
         statusCode: 200,

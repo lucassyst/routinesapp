@@ -22,6 +22,7 @@ String taskSync(List<String> data) {
     mutation {
       syncTask(tasks: $data) {
         id
+        uuid
         name
         description
         isDone
@@ -36,6 +37,14 @@ String taskSync(List<String> data) {
           description
           deadline
           isSync
+          isActive
+          uuid
+        }
+        icon {
+          id
+          codePoint
+          fontFamily
+          uuid
         }
       }
     }
@@ -47,6 +56,7 @@ String taskFindAll() {
     query {
       listAllTasks {
         id
+        uuid
         name
         description
         isDone
@@ -61,6 +71,14 @@ String taskFindAll() {
           description
           deadline
           isSync
+          isActive
+          uuid
+        }
+        icon {
+          id
+          codePoint
+          fontFamily
+          uuid
         }
       }
     }

@@ -84,7 +84,7 @@ class Task {
       goal: map['goal'] != null ? Goal.fromMap(map['goal']) : null,
       uuid: map['uuid'],
       isSync: map['isSync'],
-      isActive: map['isActive'],
+      isActive: true,
       icon: map['icon'] != '' ? IconModel.fromMap(map['icon']) : null,
     );
   }
@@ -92,7 +92,7 @@ class Task {
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, time: $time, creationDate: "${creationDate.toIso8601String()}", beginTaskDate: "${beginTaskDate.toIso8601String()}", endTaskDate: "$endTaskDate", description: "$description", name: "$name", isDone: $isDone , goal: ${goal?.toGraph()}, uuid: "$uuid", isSync: $isSync, isActive: $isActive, icon: ${icon?.toGraph()}}';
+      '{id: $id, time: $time, creationDate: "${creationDate.toIso8601String()}", beginTaskDate: "${beginTaskDate.toIso8601String()}", endTaskDate: "$endTaskDate", description: "$description", name: "$name", isDone: $isDone , goal: ${goal?.toGraph()}, uuid: "$uuid", isSync: $isSync, icon: ${icon?.toGraph()}}';
 
   factory Task.fromJson(String source) => Task.fromMap(json.decode(source));
 }

@@ -22,6 +22,7 @@ String habitSync(List<String> data) {
     mutation {
       syncHabit(habits: $data) {
         id
+        uuid
         name
         description
         beginDate
@@ -32,6 +33,14 @@ String habitSync(List<String> data) {
         reward
         sequence
         isSync
+        isDone
+        isActive
+        icon {
+          id
+          codePoint
+          fontFamily
+          uuid
+        }
       }
     }
   ''';
@@ -42,6 +51,7 @@ String habitFindAll() {
     query {
       listAllHabits {
         id
+        uuid
         name
         description
         beginDate
@@ -52,6 +62,14 @@ String habitFindAll() {
         reward
         sequence
         isSync
+        isDone
+        isActive
+        icon {
+          id
+          codePoint
+          fontFamily
+          uuid
+        }
       }
     }
   ''';

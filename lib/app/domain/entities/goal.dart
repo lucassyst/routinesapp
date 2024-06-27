@@ -72,7 +72,7 @@ class Goal {
   String toJson() => json.encode(toMap());
 
   String toGraph() =>
-      '{id: $id, deadline: "${deadline!.toIso8601String()}", description: "$description", name: "$name", isSync: $isSync, uuid: "$uuid", isActive: $isActive, icon: ${icon!.toGraph()}}';
+      '{id: $id, deadline: "${deadline!.toIso8601String()}", description: "$description", name: "$name", isSync: $isSync, uuid: "$uuid", isActive: $isActive, icon: ${icon?.toGraph()}}';
 
   factory Goal.fromJson(String source) => Goal.fromMap(json.decode(source));
 
