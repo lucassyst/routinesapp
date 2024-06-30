@@ -18,4 +18,19 @@ enum FrequencyEnum {
         return 'Mensal';
     }
   }
+
+  static FrequencyEnum fromString(String value) {
+    switch (value) {
+      case 'FrequencyEnum.daily':
+        return FrequencyEnum.daily;
+      case 'FrequencyEnum.weekly':
+        return FrequencyEnum.weekly;
+      case 'FrequencyEnum.biweekly':
+        return FrequencyEnum.biweekly;
+      case 'FrequencyEnum.monthly':
+        return FrequencyEnum.monthly;
+      default:
+        return FrequencyEnum.daily;
+    }
+  }
 }

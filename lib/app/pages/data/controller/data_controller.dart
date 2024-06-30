@@ -3,6 +3,7 @@ import 'package:routines_app/app/domain/entities/data.dart';
 import 'package:routines_app/app/domain/errors/network_error.dart';
 import 'package:routines_app/app/services/connectivity/i_connectivity.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
+import 'package:routines_app/app/services/habit/i_habit_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 
@@ -15,6 +16,7 @@ class DataState {
 class DataController extends Store<DataState> {
   final ITaskService taskService;
   final IGoalService goalService;
+  final IHabitService habitService;
 
   //final ILocalStorage localStorage;
   final IConnectivityService connectivityService;
@@ -23,6 +25,7 @@ class DataController extends Store<DataState> {
   DataController({
     required this.taskService,
     required this.goalService,
+    required this.habitService,
     required this.connectivityService,
     //required this.localStorage,
   }) : super(
@@ -107,7 +110,7 @@ class DataController extends Store<DataState> {
   }
 
   void loadHabit() async {
-    final result = await goalService.syncDataFromOnlineToOffline();
+    final result = await habitService.syncDataFromOnlineToOffline();
     if (result.statusCode != 200) {
       state.data[2] = state.data[2].copyWith(error: error.message);
     } else {

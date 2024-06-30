@@ -117,9 +117,12 @@ class HabitService implements IHabitService {
   @override
   Future<ReturnData> syncDataFromOnlineToOffline() async {
     try {
-      var result = await findAllRemote();
-      List<Habit> updatedResult = List.from(result.data);
-      if (result.data.isNotEmpty) {
+      var response = await findAllRemote();
+      List<Habit> updatedResult = [];
+      for (var habitMap in response.data['data']['listAllHabits']) {
+        updatedResult.add(Habit.fromMap(habitMap));
+      }
+      if (updatedResult.isNotEmpty) {
         final deSync = await findAllDeSync();
         await deleteAllLocal();
         if(deSync.isNotEmpty){
@@ -158,7 +161,7 @@ class HabitService implements IHabitService {
       }
       markAsSynced(habits);
       return ReturnData(
-        data: response.data,
+        data: habits,
         statusCode: 200,
       );
     } on HttpError catch (error) {

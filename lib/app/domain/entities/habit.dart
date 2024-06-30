@@ -84,7 +84,7 @@ class Habit {
       description: map['description'],
       name: map['name'],
       hour: map['hour'],
-      frequency: FrequencyEnum.values[map['frequency']],
+      frequency: FrequencyEnum.fromString(map['frequency']),
       cue: map['cue'],
       action: map['action'],
       reward: map['reward'],

@@ -123,6 +123,7 @@ class Injection {
     locator.registerLazySingleton<DataController>(() => DataController(
           taskService: locator<ITaskService>(),
           goalService: locator<IGoalService>(),
+          habitService: locator<IHabitService>(),
           connectivityService: locator<IConnectivityService>(),
         ));
 
