@@ -80,6 +80,7 @@ class Injection {
     locator.registerLazySingleton<GraphController>(() => GraphController(
           goalService: locator<IGoalService>(),
           taskService: locator<ITaskService>(),
+          habitService: locator<IHabitService>(),
         ));
 
     locator.registerLazySingleton<RoutineController>(() => RoutineController(

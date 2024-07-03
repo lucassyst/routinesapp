@@ -107,6 +107,7 @@ class _TaskListPageState extends State<TaskListPage>
           floatingActionButton: FloatingActionButton(
             onPressed: () {
               controller.addTask(null);
+              //controller.notify();
             },
             backgroundColor: Theme.of(context).colorScheme.primary,
             elevation: 10,

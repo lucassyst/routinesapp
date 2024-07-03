@@ -7,6 +7,7 @@ import 'package:routines_app/app/domain/utils/uuid.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/icon_model/i_icon_model_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
+import 'package:routines_app/app/services/notification/local_notification_service.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 
 class TaskState {
@@ -37,12 +38,16 @@ class TaskController extends Store<TaskState> {
   TextEditingController quantityController = TextEditingController(text:'1');
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   late Function(String message) showSnackBar;
+  late final LocalNotificationService service;
 
-  TaskController({required this.taskService, required this.goalService, required this.iconService}) : super(TaskState());
+  TaskController({required this.taskService, required this.goalService, required this.iconService}) : super(TaskState()) {
+    service = LocalNotificationService();
+  }
 
   void init(Function(String message) showSnackBar, Task? task, TabController tabController) async {
     this.tabController = tabController;
     this.showSnackBar = showSnackBar;
+    await service.initialize();
     await loadGoals();
     state.task = task;
     update(state, force: true);
@@ -141,6 +146,15 @@ class TaskController extends Store<TaskState> {
       return;
     }
     showSnackBar(error);
+  }
+
+  Future<void> notify() async {
+    await service.showNotification(
+      id: 0,
+      title: 'Tarefa',
+      body: 'Tarefa',
+      payload: 'Tarefa',
+    );
   }
 
   selectedTask(Task task) {

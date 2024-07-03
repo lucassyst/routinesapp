@@ -44,11 +44,7 @@ class RecordsToUploadService implements IRecordsToUploadService {
         await goalService.findAllDeSync();
     final habits =
         await habitService.findAllDeSync();
-    if (tasks.isEmpty && goals.isEmpty && habits.isEmpty) {
-      log('Erro ao buscar registros para envio');
-    } else {
-      syncAvailabilityObservable.notify(taskValue: tasks.length, goalValue: goals.length, habitValue: habits.length);
-    }
+    syncAvailabilityObservable.notify(taskValue: tasks.length, goalValue: goals.length, habitValue: habits.length);
     log('====> FIM JOB CHECA QUANTIDADE DE REGISTRO PARA SINCRONIZAR <====');
   }
 }

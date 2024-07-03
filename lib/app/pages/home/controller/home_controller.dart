@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:routines_app/app/domain/entities/User.dart';
 import 'package:routines_app/app/domain/entities/task.dart';
 import 'package:routines_app/app/pages/goal/controller/goal_controller.dart';
 import 'package:routines_app/app/pages/graph/controller/graph_controller.dart';
 import 'package:routines_app/app/pages/habit/controller/habit_controller.dart';
 import 'package:routines_app/app/pages/routine/controller/routine_controller.dart';
 import 'package:routines_app/app/pages/task/controller/task_controller.dart';
+import 'package:routines_app/app/services/local_storage/local_storage_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 
@@ -45,13 +47,15 @@ class HomeController extends Store<HomeState> {
 
   void init() async {
     checkIfUserIsLogged();
+    recordsToUploadService.startJob();
     loadTasks();
+    state.index = 2;
+    update(state, force: true);
   }
 
   void checkIfUserIsLogged() async {
-    try {
-      recordsToUploadService.startJob();
-    } catch (e) {
+    final user = await getUser();
+    if (user == null) {
       redirectToLogin();
     }
   }
@@ -91,6 +95,10 @@ class HomeController extends Store<HomeState> {
 
   void redirectToLogin() {
     Navigation.pushReplacement("/login");
+  }
+
+  Future<User?> getUser() async {
+    return await LocalStorageService.instance.getUser();
   }
 /*
   Future<bool> hasSync() async {

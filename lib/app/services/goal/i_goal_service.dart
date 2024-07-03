@@ -13,4 +13,6 @@ abstract class IGoalService {
   Future<ReturnData> syncDataFromOnlineToOffline();
   Future<bool> deleteAllLocal();
   Future<ReturnData> sync(List<Goal> goals);
+  Future<int> finishedWeeklyGoals();
+  Future<int> weeklyGoals();
 }

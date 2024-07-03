@@ -55,7 +55,7 @@ class LoginController extends ValueNotifier<LoginState> {
       Navigation.pushReplacement('/login');
       return;
     }
-    showSnackBar('Login ou senha inválidos');
+    showSnackBar('Erro ao cadastrar');
   }
 
   void resetFields() {

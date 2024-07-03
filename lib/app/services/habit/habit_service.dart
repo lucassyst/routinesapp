@@ -66,6 +66,121 @@ class HabitService implements IHabitService {
   }
 
   @override
+  Future<int> finishedHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().doneAndActiveHabits();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return habits.where((habit) {
+      DateTime habitDate = habit.beginDate;
+      final habitDay = DateTime(habitDate.year, habitDate.month, habitDate.day);
+      return habitDay == today;
+    }).length;
+  }
+
+  @override
+  Future<int> todayHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return habits.where((habit) {
+      DateTime habitDate = habit.beginDate;
+      final habitDay = DateTime(habitDate.year, habitDate.month, habitDate.day);
+      return habitDay == today;
+    }).length;
+  }
+
+  @override
+  Future<int> totalHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+    return habits.length;
+  }
+
+  @override
+  Future<int> lateHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+
+    return habits.where((habit) {
+      DateTime habitDate = habit.beginDate.add(Duration(minutes: 60)); //habit.time
+      return habitDate.isBefore(DateTime.now()) && !habit.isDone;
+    }).length;
+  }
+
+  @override
+  Future<int> pendingHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+    return habits.where((habit) => !habit.isDone).length;
+  }
+
+  @override
+  Future<int> durationHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final filteredHabits = habits.where((habit) {
+      DateTime taskDate = habit.beginDate;
+      final taskDay = DateTime(taskDate.year, taskDate.month, taskDate.day);
+      return taskDay == today;
+    }).toList();
+
+    if (filteredHabits.isEmpty) {
+      return 0;
+    }
+
+    return filteredHabits.map((habit) => 60).reduce((sum, duration) => sum + duration);
+  }
+
+  @override
+  Future<int> jointSequenceHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+    return habits.where((habit) => habit.sequence > 0).length;
+  }
+
+  @override
+  Future<int> actualSequenceHabit() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+
+    final habitsWithSequence = habits.where((habit) => habit.sequence > 0).toList();
+    if (habitsWithSequence.isEmpty) {
+      return 0;
+    }
+    int maxSequence = habitsWithSequence.map((habit) => habit.sequence).reduce((max, sequence) => max > sequence ? max : sequence);
+    return maxSequence;
+  }
+
+  @override
+  Future<int> weeklyHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().activeHabits();
+
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday % 7));
+    final endOfWeek = startOfWeek.add(Duration(days: 6));
+
+    return habits.where((habit) {
+      DateTime habitDate = habit.beginDate;
+      final habitDay = DateTime(habitDate.year, habitDate.month, habitDate.day);
+      return habitDay.isAfter(startOfWeek.subtract(Duration(days: 1))) && habitDay.isBefore(endOfWeek.add(Duration(days: 1)));
+    }).length;
+  }
+
+  @override
+  Future<int> finishedWeeklyHabits() async {
+    List<Habit> habits = await databaseProvider.getDAO<HabitDAO>().doneAndActiveHabits();
+
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday % 7));
+    final endOfWeek = startOfWeek.add(Duration(days: 6));
+
+    return habits.where((habit) {
+      DateTime habitDate = habit.beginDate;
+      final habitDay = DateTime(habitDate.year, habitDate.month, habitDate.day);
+      return habitDay.isAfter(startOfWeek.subtract(Duration(days: 1))) && habitDay.isBefore(endOfWeek.add(Duration(days: 1)));
+    }).length;
+  }
+
+  @override
   Future<bool> deleteAllLocal() async {
     try {
       await databaseProvider.getDAO<HabitDAO>().deleteAll();

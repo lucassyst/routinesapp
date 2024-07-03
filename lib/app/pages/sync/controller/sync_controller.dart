@@ -9,6 +9,7 @@ import 'package:routines_app/app/services/connectivity/i_connectivity.dart';
 import 'package:routines_app/app/services/goal/i_goal_service.dart';
 import 'package:routines_app/app/services/habit/i_habit_service.dart';
 import 'package:routines_app/app/services/navigation/navigation.dart';
+import 'package:routines_app/app/services/notification/local_notification_service.dart';
 import 'package:routines_app/app/services/task/i_task_service.dart';
 import 'package:routines_app/app/widgets/snackbar_manager/snackbar_manager_widget.dart';
 
@@ -36,6 +37,7 @@ class SyncController extends Store<SyncState> {
   final IGoalService goalService;
   final ITaskService taskService;
   final IHabitService habitService;
+  late final LocalNotificationService service;
   //final IAuthUseCase authUseCase;
 
   SyncController({
@@ -45,7 +47,9 @@ class SyncController extends Store<SyncState> {
     required this.taskService,
     required this.habitService,
     //required this.authUseCase,
-  }) : super(SyncState());
+  }) : super(SyncState()) {
+    service = LocalNotificationService();
+  }
 
   get hasRecords => state.tasks.isNotEmpty || state.goals.isNotEmpty || state.habits.isNotEmpty;
 
@@ -69,6 +73,7 @@ class SyncController extends Store<SyncState> {
 
   void init(TabController tabController) async {
     this.tabController = tabController;
+    await service.initialize();
     await loadTaskToSync();
     await loadGoalToSync();
     await loadHabitToSync();
@@ -137,6 +142,16 @@ class SyncController extends Store<SyncState> {
     if (tabController.index == 2) {
       syncHabits();
     }
+    notify();
+  }
+
+  Future<void> notify() async {
+    await service.showNotification(
+      id: 0,
+      title: 'Dados Sincronizados',
+      body: 'Os dados foram sincronizados com sucesso.',
+      payload: 'teste',
+    );
   }
 
 

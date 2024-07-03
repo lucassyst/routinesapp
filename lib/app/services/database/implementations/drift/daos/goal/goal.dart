@@ -67,4 +67,13 @@ class GoalDAO extends DatabaseAccessor<DatabaseProvider>
     await (update(goalTable)..where((tbl) => tbl.uuid.equals(entity.uuid)))
         .write(GoalDBMapper.toData(entity));
   }
+
+  Future<List<Goal>> activeGoals() async {
+    final query = await select(goalTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(goalTable.iconUuid)),
+    ])
+      ..where(goalTable.isActive.equals(true));
+    final result = await query.get();
+    return result.map((e) => GoalDBMapper.fromJoinMap(e.rawData.data)).toList();
+  }
 }

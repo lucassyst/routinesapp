@@ -26,17 +26,6 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FeatureDiscovery.discoverFeatures(
-        context,
-        <String>{
-          gController.feature1,
-          gController.feature2,
-          gController.feature3,
-          gController.feature4,
-        },
-      );
-    });
     super.initState();
     controller.init(TabController(length: 2, vsync: this, initialIndex: 0));
     controller.tabController.addListener(_onTabChanged);
@@ -44,6 +33,12 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
 
   void _onTabChanged() {
     controller.updateEnabled(controller.tabController.index == 0);
+  }
+
+  @override
+  void dispose() {
+    controller.tabController.dispose();
+    super.dispose();
   }
 
   Widget _tabBar(bool color) {
@@ -103,8 +98,8 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                           Container(
                             height: 231,
                             child: triple.state.enabled
-                                ? loadHabitProgress()
-                                : loadTaskProgress(),
+                                ? loadHabitProgress(triple.state)
+                                : loadTaskProgress(triple.state),
                           ),
                           Material(
                             color: Theme.of(context).colorScheme.background,
@@ -258,8 +253,8 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
         });
   }
 
-  loadTaskProgress() {
-    return Row(
+  loadTaskProgress(GraphState state) {
+    return !state.isLoading ? Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         Column(
@@ -277,7 +272,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                         color: Theme.of(context).colorScheme.onBackground),
                   ),
                   Text(
-                    '10',
+                    state.finishedTask.toString(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -298,7 +293,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '0',
+                    state.lateTask.toString(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -319,7 +314,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '23',
+                    state.pendingTask.toString(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -340,7 +335,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '3h',
+                    state.durationTask,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -366,7 +361,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '10',
+                  state.todayTask.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -387,7 +382,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '15',
+                  state.weeklyTask.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -408,7 +403,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '15',
+                  state.monthlyTask.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -429,7 +424,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '33',
+                  state.totalTask.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -447,7 +442,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                 animationDuration: 1500,
                 radius: 60,
                 lineWidth: 12,
-                percent: 0.33,
+                percent: state.taskPercentage,
                 progressColor: Color.fromRGBO(255, 93, 125, 1.0),
                 backgroundColor: Color.fromRGBO(255, 93, 125, 0.6),
                 circularStrokeCap: CircularStrokeCap.round,
@@ -455,7 +450,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '33%',
+                      state.taskPercentageStr,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -485,21 +480,21 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
             CircularPercentIndicator(
               radius: 34,
               lineWidth: 8,
-              percent: 0.25,
+              percent: state.weeklyGoalPercentage,
               progressColor: Theme.of(context).colorScheme.secondary,
               backgroundColor: Color.fromRGBO(68, 153, 255, 0.6),
               circularStrokeCap: CircularStrokeCap.round,
               center: CircularPercentIndicator(
                 radius: 24,
                 lineWidth: 8,
-                percent: 0.0,
+                percent: state.weeklyHabitPercentage,
                 progressColor: Color.fromRGBO(255, 193, 68, 1.0),
                 backgroundColor: Color.fromRGBO(255, 193, 68, 0.6),
                 circularStrokeCap: CircularStrokeCap.round,
                 center: CircularPercentIndicator(
                   radius: 15,
                   lineWidth: 8,
-                  percent: 0.33,
+                  percent: state.weeklyTaskPercentage,
                   progressColor: Color.fromRGBO(255, 93, 125, 1.0),
                   backgroundColor: Color.fromRGBO(255, 93, 125, 0.6),
                   circularStrokeCap: CircularStrokeCap.round,
@@ -509,11 +504,12 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
           ],
         ),
       ],
-    );
+    ) : const Center(
+        child: CircularProgressIndicator());
   }
 
-  loadHabitProgress() {
-    return Row(
+  loadHabitProgress(GraphState state) {
+    return !state.isLoading ? Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         Column(
@@ -532,7 +528,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '0',
+                    state.practiceHabit.toString(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -553,7 +549,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '2',
+                    state.lateHabit.toString(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -574,7 +570,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '2',
+                    state.pendingHabit.toString(),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -595,7 +591,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     ),
                   ),
                   Text(
-                    '0h35m',
+                    state.durationHabit,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -621,7 +617,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '2',
+                  state.totalHabit.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -642,7 +638,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '2',
+                  state.jointSequence.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -663,7 +659,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '0',
+                  state.currentSequence.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -684,7 +680,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   ),
                 ),
                 Text(
-                  '0',
+                  state.bestSequence.toString(),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -703,7 +699,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
               tapTarget: CircularPercentIndicator(
                   radius: 44,
                   lineWidth: 12,
-                  percent: 0.6,
+                  percent: state.habitPercentage,
                   progressColor: Color.fromRGBO(255, 193, 68, 1.0),
                   backgroundColor: Color.fromRGBO(255, 193, 68, 0.6),
                   circularStrokeCap: CircularStrokeCap.round,
@@ -711,7 +707,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '60%',
+                        state.habitPercentageStr,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -735,7 +731,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                   animationDuration: 1500,
                   radius: 60,
                   lineWidth: 12,
-                  percent: 0.0,
+                  percent: state.habitPercentage,
                   progressColor: Color.fromRGBO(255, 193, 68, 1.0),
                   backgroundColor: Color.fromRGBO(255, 193, 68, 0.6),
                   circularStrokeCap: CircularStrokeCap.round,
@@ -743,7 +739,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '0%',
+                        state.habitPercentageStr,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -777,21 +773,21 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
               tapTarget: CircularPercentIndicator(
                 radius: 34,
                 lineWidth: 8,
-                percent: 0.8,
+                percent: state.weeklyGoalPercentage,
                 progressColor: Color.fromRGBO(68, 153, 255, 1.0),
                 backgroundColor: Color.fromRGBO(68, 153, 255, 0.6),
                 circularStrokeCap: CircularStrokeCap.round,
                 center: CircularPercentIndicator(
                   radius: 24,
                   lineWidth: 8,
-                  percent: 0.8,
+                  percent: state.weeklyHabitPercentage,
                   progressColor: Color.fromRGBO(255, 193, 68, 1.0),
                   backgroundColor: Color.fromRGBO(255, 193, 68, 0.6),
                   circularStrokeCap: CircularStrokeCap.round,
                   center: CircularPercentIndicator(
                     radius: 15,
                     lineWidth: 8,
-                    percent: 0.8,
+                    percent: state.weeklyTaskPercentage,
                     progressColor: Color.fromRGBO(255, 93, 125, 1.0),
                     backgroundColor: Color.fromRGBO(255, 93, 125, 0.6),
                     circularStrokeCap: CircularStrokeCap.round,
@@ -804,21 +800,21 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
               child: CircularPercentIndicator(
                 radius: 34,
                 lineWidth: 8,
-                percent: 0.25,
+                percent: state.weeklyGoalPercentage,
                 progressColor: Color.fromRGBO(68, 153, 255, 1.0),
                 backgroundColor: Color.fromRGBO(68, 153, 255, 0.6),
                 circularStrokeCap: CircularStrokeCap.round,
                 center: CircularPercentIndicator(
                   radius: 24,
                   lineWidth: 8,
-                  percent: 0.0,
+                  percent: state.weeklyHabitPercentage,
                   progressColor: Color.fromRGBO(255, 193, 68, 1.0),
                   backgroundColor: Color.fromRGBO(255, 193, 68, 0.6),
                   circularStrokeCap: CircularStrokeCap.round,
                   center: CircularPercentIndicator(
                     radius: 15,
                     lineWidth: 8,
-                    percent: 0.33,
+                    percent: state.weeklyTaskPercentage,
                     progressColor: Color.fromRGBO(255, 93, 125, 1.0),
                     backgroundColor: Color.fromRGBO(255, 93, 125, 0.6),
                     circularStrokeCap: CircularStrokeCap.round,
@@ -829,6 +825,7 @@ class _GraphPageState extends State<GraphPage> with TickerProviderStateMixin {
           ],
         ),
       ],
-    );
+    ) : const Center(
+    child: CircularProgressIndicator());
   }
 }

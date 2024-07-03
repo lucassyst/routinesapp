@@ -17,7 +17,7 @@ class HomePage extends StatefulWidget {
   _HomePageState createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late HomeController controller;
   late PageController pageController;
   final gController = Get.put(GlobalController());
@@ -36,6 +36,7 @@ class _HomePageState extends State<HomePage> {
       );
     });
     super.initState();
+
     pageController = PageController(initialPage: 2);
     controller = locator<HomeController>();
     controller.pageController = pageController;
@@ -60,7 +61,10 @@ class _HomePageState extends State<HomePage> {
             controller: pageController,
             onPageChanged: (int index) {
               controller.updateIndex(index);
-              if (index == 2) controller.updateGoals();
+              if (index == 2) {
+                controller.updateGoals();
+                controller.graphController.dealMetrics();
+              }
             },
             children: [
               TaskListPage(controller: controller.taskController),

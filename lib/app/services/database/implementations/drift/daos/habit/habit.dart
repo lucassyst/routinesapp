@@ -76,4 +76,26 @@ class HabitDAO extends DatabaseAccessor<DatabaseProvider>
         .write(HabitDBMapper.toData(entity));
   }
 
+  Future<List<Habit>> activeHabits() async {
+    final query = await select(habitTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(habitTable.iconUuid)),
+    ])
+      ..where(habitTable.isActive.equals(true));
+    final result = await query.get();
+    return result
+        .map((e) => HabitDBMapper.fromJoinMap(e.rawData.data))
+        .toList();
+  }
+
+  Future<List<Habit>> doneAndActiveHabits() async {
+    final query = await select(habitTable).join([
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(habitTable.iconUuid)),
+    ])
+      ..where(habitTable.isActive.equals(true) & habitTable.isDone.equals(true));
+    final result = await query.get();
+    return result
+        .map((e) => HabitDBMapper.fromJoinMap(e.rawData.data))
+        .toList();
+  }
+
 }

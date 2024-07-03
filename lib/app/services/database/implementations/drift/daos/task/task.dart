@@ -109,4 +109,28 @@ class TaskDAO extends DatabaseAccessor<DatabaseProvider>
       ..where((tbl) => tbl.uuid.equals(entity.uuid)))
         .write(TaskDBMapper.toData(entity));
   }
+
+  Future<List<Task>> doneAndActiveTasks() async {
+    final query = select(taskTable).join([
+      leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
+    ])
+      ..where(taskTable.isDone.equals(true) & taskTable.isActive.equals(true));
+    final result = await query.get();
+    return result.map((e) =>
+        TaskDBMapper.fromJoinMap(e.rawData.data)
+    ).toList();
+  }
+
+  Future<List<Task>> activeTasks() async {
+    final query = select(taskTable).join([
+      leftOuterJoin(goalTable, goalTable.uuid.equalsExp(taskTable.goalUuid)),
+      leftOuterJoin(iconTable, iconTable.uuid.equalsExp(taskTable.iconUuid)),
+    ])
+      ..where(taskTable.isActive.equals(true));
+    final result = await query.get();
+    return result.map((e) =>
+        TaskDBMapper.fromJoinMap(e.rawData.data)
+    ).toList();
+  }
 }

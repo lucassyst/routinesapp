@@ -40,6 +40,7 @@ dependencies:
   percent_indicator: ^4.2.3
   feature_discovery: ^0.14.1
   get: ^4.6.5
+  flutter_local_notifications: ^17.0.0
 
 
 

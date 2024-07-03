@@ -16,4 +16,13 @@ abstract class ITaskService {
   Future<bool> deleteAllLocal();
   Future<bool> update(Task task);
   Future<ReturnData> sync(List<Task> tasks);
+  Future<int> finishedTasks();
+  Future<int> lateTasks();
+  Future<int> pendingTasks();
+  Future<int> durationTasks();
+  Future<int> todayTasks();
+  Future<int> weeklyTasks();
+  Future<int> finishedWeeklyTasks();
+  Future<int> monthlyTasks();
+  Future<int> totalTasks();
 }
